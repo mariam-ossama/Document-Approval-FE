@@ -1,0 +1,196 @@
+
+<header class="fixed top-0 left-0 right-0 z-50
+               bg-primary-container text-on-primary
+               shadow-[0_1px_8px_rgba(0,0,0,0.12)]">
+
+  <div class="h-16 w-full px-gutter-desktop flex
+              items-center justify-between gap-space-md">
+
+    <div class="flex items-center gap-space-lg min-w-0">
+
+      <button
+        type="button"
+        class="lg:hidden"
+        aria-label="Toggle navigation"
+        (click)="menuToggle.emit()">
+
+        <app-icon name="menu" [size]="24" />
+      </button>
+
+      <a
+        routerLink="/documents-dashboard"
+        class="flex items-center gap-space-sm">
+
+        <div class="w-9 h-9 shrink-0 rounded
+                    bg-on-tertiary-container flex
+                    items-center justify-center shadow-sm">
+
+          <app-icon name="precision_manufacturing" />
+        </div>
+
+        <div class="min-w-0">
+          <div class="font-headline-sm text-headline-sm
+                      leading-tight tracking-tight">
+            GeoEnergy Group
+          </div>
+
+          <div class="hidden sm:block text-label-sm
+                      text-on-primary-container
+                      tracking-wider uppercase">
+            Technical Document Workflow
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden 2xl:flex items-center gap-space-xs">
+
+        <a
+          routerLink="/documents-dashboard"
+          routerLinkActive="bg-on-primary-container/20 text-on-primary"
+          class="px-space-md py-space-xs rounded
+                 text-label-md text-on-primary-container
+                 hover:text-on-primary">
+          Documents Dashboard
+        </a>
+
+        @if (!auth.isManager()) {
+          <a
+            routerLink="/submit-document"
+            routerLinkActive="bg-on-primary-container/20 text-on-primary"
+            class="px-space-md py-space-xs rounded
+                   text-label-md text-on-primary-container
+                   hover:text-on-primary">
+            Submit Document
+          </a>
+        }
+
+        <a
+          routerLink="/audit-and-history"
+          routerLinkActive="bg-on-primary-container/20 text-on-primary"
+          class="px-space-md py-space-xs rounded
+                 text-label-md text-on-primary-container
+                 hover:text-on-primary">
+          Audit &amp; History
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-space-md">
+
+      <!-- Desktop role switcher -->
+      <div class="hidden xl:flex items-center
+                  bg-white/10 rounded p-space-xs gap-space-xs">
+
+        <span class="text-label-sm text-on-primary-container
+                     uppercase px-space-xs">
+          Demo Role:
+        </span>
+
+        @for (user of users; track user.id) {
+
+          <button
+            type="button"
+            class="flex items-center gap-1 px-space-sm
+                   py-space-xs rounded text-label-sm transition-colors"
+            [class.bg-on-tertiary-container]="auth.currentUser()?.id === user.id"
+            [class.text-on-primary-container]="auth.currentUser()?.id !== user.id"
+            (click)="switchRole(user.username)">
+
+            @if (auth.currentUser()?.id === user.id) {
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse">
+              </span>
+            }
+
+            <span class="capitalize">
+              {{ user.username }} ({{ user.department }})
+            </span>
+          </button>
+        }
+      </div>
+
+      <!-- Language preference -->
+      <div class="hidden sm:flex items-center
+                  bg-white/10 rounded p-space-xs">
+
+        <button
+          type="button"
+          class="px-space-sm py-space-xs text-label-sm rounded"
+          [class]="language() === 'en' ? 'bg-on-primary-container/30' : ''"
+          (click)="setLanguage('en')">
+          EN
+        </button>
+
+        <button
+          type="button"
+          class="px-space-sm py-space-xs text-label-sm rounded"
+          [class]="language() === 'ar' ? 'bg-on-primary-container/30' : ''"
+          (click)="setLanguage('ar')">
+          AR
+        </button>
+      </div>
+
+      <div class="h-6 w-px bg-on-primary-container/30">
+      </div>
+
+      <!-- Profile dropdown -->
+      <div class="relative">
+
+        <button
+          type="button"
+          class="w-8 h-8 rounded-full bg-primary
+                 flex items-center justify-center"
+          aria-label="Open profile menu"
+          [attr.aria-expanded]="profileOpen()"
+          (click)="profileOpen.update(value => !value)">
+
+          <app-icon name="person" [size]="18" />
+        </button>
+
+        @if (profileOpen()) {
+
+          <div class="absolute right-0 top-12 w-64
+                      panel text-on-surface shadow-xl p-3">
+
+            <p class="text-label-md">
+              {{ auth.currentUser()?.fullName }}
+            </p>
+
+            <p class="text-body-xs text-on-surface-variant">
+              {{ auth.currentUser()?.department }}
+            </p>
+
+            <div class="border-t border-outline-variant/30
+                        my-3 pt-3">
+
+              <p class="text-label-sm uppercase
+                        text-on-surface-variant mb-2">
+                Switch Demo Role
+              </p>
+
+              @for (user of users; track user.id) {
+                <button
+                  type="button"
+                  class="block w-full text-left rounded p-2
+                         hover:bg-surface-container-low text-body-sm"
+                  (click)="switchRole(user.username)">
+                  {{ user.fullName }}
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="flex items-center gap-2 w-full
+                     rounded p-2 text-error
+                     hover:bg-error-container"
+              (click)="logout()">
+
+              <app-icon name="logout" [size]="18" />
+              Sign Out
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</header>

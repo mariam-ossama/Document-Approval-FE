@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+[dir="rtl"] input {
+  text-align: right;
+}
+
+[dir="rtl"] .relative > app-icon.absolute {
+  left: auto;
+  right: 0.75rem;
+}
+
+[dir="rtl"] input.pl-10 {
+  padding-right: 2.5rem;
+}
+
+[dir="rtl"] button.absolute {
+  right: auto;
+  left: 0.75rem;
+}

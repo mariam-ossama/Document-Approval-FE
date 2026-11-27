@@ -1,0 +1,480 @@
+
+<main
+  class="min-h-screen w-full bg-surface flex flex-col justify-center">
+
+  <div class="relative w-full overflow-hidden
+              px-margin py-space-xl
+              sm:px-margin-tablet lg:px-margin-desktop">
+
+    <div class="pointer-events-none absolute -top-40
+                -right-24 h-96 w-96 rounded-full
+                bg-secondary-fixed opacity-40 blur-3xl">
+    </div>
+
+    <div class="pointer-events-none absolute -bottom-32
+                -left-20 h-80 w-80 rounded-full
+                bg-surface-container-high opacity-50 blur-3xl">
+    </div>
+
+    <div class="relative mx-auto w-full max-w-7xl">
+
+      <!-- Branding -->
+      <header class="mb-space-lg flex flex-col
+                     justify-between gap-space-md
+                     sm:flex-row sm:items-center">
+
+        <div class="flex items-center gap-space-sm">
+
+          <div class="flex h-10 w-10 items-center
+                      justify-center rounded-lg
+                      bg-primary-container text-on-primary shadow-sm">
+
+            <app-icon name="layers" [filled]="true" />
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+
+              <span class="font-headline-sm text-headline-sm
+                           tracking-tight text-on-surface">
+                GeoEnergy Systems
+              </span>
+
+              <span class="rounded bg-surface-container-high
+                           px-2 py-0.5 text-label-sm
+                           text-secondary uppercase">
+                Enterprise v4.2
+              </span>
+            </div>
+
+            <p class="text-body-xs text-on-surface-variant">
+              Exploration &amp; Production Technical Verification Gate
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-space-sm">
+
+          <div class="hidden items-center gap-2 rounded-lg
+                      bg-surface-container-lowest
+                      px-3 py-1.5 shadow-sm sm:flex">
+
+            <span class="h-2 w-2 rounded-full
+                         bg-secondary animate-pulse">
+            </span>
+
+            <span class="font-mono-tabular text-body-xs
+                         text-on-surface-variant">
+              DB: LOCAL_DEMO
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Presentation banner -->
+      <section class="mb-space-xl rounded-xl
+                      bg-gradient-to-r from-primary-container
+                      via-secondary to-primary-container
+                      p-0.5 shadow-md">
+
+        <div class="flex flex-col gap-3 rounded-lg
+                    bg-primary-container px-space-md
+                    py-space-sm text-on-primary
+                    sm:flex-row sm:items-center sm:justify-between">
+
+          <div class="flex items-center gap-space-sm">
+
+            <div class="flex h-8 w-8 shrink-0 items-center
+                        justify-center rounded-lg bg-secondary">
+
+              <app-icon name="bolt" />
+            </div>
+
+            <div>
+              <p class="text-label-md tracking-wide
+                        text-primary-fixed uppercase">
+                30-Min Presentation Mode Active
+              </p>
+
+              <p class="text-body-xs text-primary-fixed-dim">
+                Use preconfigured challenge roles below for instant,
+                zero-friction verification workflow walkthrough.
+              </p>
+            </div>
+          </div>
+
+          <span class="rounded-full bg-white/10 px-2.5
+                       py-1 text-body-xs text-surface-bright">
+            Ready: Ahmed / Sara / Mona
+          </span>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+
+        <!-- Left section -->
+        <section class="flex flex-col gap-space-lg
+                        lg:col-span-7 xl:col-span-8">
+
+          <div>
+            <div class="flex items-center justify-between">
+
+              <div>
+                <h1 class="font-headline-lg text-headline-lg
+                           tracking-tight">
+                      Quick Demo Sign-In
+                </h1>
+
+                <p class="text-body-md text-on-surface-variant">
+                  Direct challenge evaluation profiles with
+                  pre-seeded engineering dossiers.
+                </p>
+              </div>
+
+              <span class="hidden rounded-full
+                           bg-surface-container-high px-3 py-1
+                           text-label-sm text-secondary sm:inline-block">
+                1-Click Profile Selection
+              </span>
+            </div>
+
+            <!-- Demo profiles -->
+            <div class="mt-space-md grid grid-cols-1
+                        gap-space-md md:grid-cols-3">
+
+              @for (user of users; track user.id) {
+
+                <article class="relative flex flex-col
+                                justify-between rounded-xl
+                                bg-surface-container-lowest
+                                p-space-md shadow-sm transition-all
+                                hover:-translate-y-1 hover:shadow-md">
+
+                  <div class="absolute inset-x-0 top-0 h-1
+                              rounded-t-xl bg-secondary"
+                       [class.bg-inverse-surface]="user.role === 'Manager'">
+                  </div>
+
+                  <div>
+                    <div class="flex items-start justify-between">
+
+                      <div class="flex h-11 w-11 items-center
+                                  justify-center rounded-lg
+                                  bg-surface-container text-secondary">
+
+                        <app-icon [name]="user.icon" [size]="24" />
+                      </div>
+
+                      <span class="rounded bg-surface-container-low
+                                   px-2 py-0.5 text-label-sm
+                                   text-secondary uppercase">
+                        {{ user.role }}
+                      </span>
+                    </div>
+
+                    <div class="mt-4">
+                      <h3 class="font-headline-sm text-headline-sm capitalize">
+                        {{ user.username }}
+                      </h3>
+
+                      <p class="text-body-xs font-medium text-secondary">
+                        {{ user.jobTitle }}
+                      </p>
+                    </div>
+
+                    <div class="mt-3 rounded-lg
+                                bg-surface-container-low p-2.5">
+
+                      <span class="block text-label-sm
+                                   text-on-surface-variant
+                                   uppercase tracking-wider">
+                        {{ user.role === 'Manager' ? 'Authority' : 'Sample Asset' }}
+                      </span>
+
+                      <p class="text-body-xs font-semibold line-clamp-1">
+                        {{ user.sampleAsset }}
+                      </p>
+
+                      <p class="font-mono-tabular text-body-xs
+                                text-on-surface-variant">
+                        {{ user.sampleDescription }}
+                      </p>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center
+                                justify-between text-body-xs
+                                text-on-surface-variant">
+
+                      <span>Credentials:</span>
+
+                      <span class="font-mono-tabular text-on-surface">
+                        {{ user.username }} / {{ user.password }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn-primary mt-4 w-full"
+                    (click)="selectProfile(user)">
+
+                    <span class="capitalize">
+                      Sign In as {{ user.username }}
+                    </span>
+
+                    <app-icon name="arrow_forward" [size]="16" />
+                  </button>
+                </article>
+              }
+            </div>
+          </div>
+
+          <!-- Pipeline metrics -->
+          <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+
+            <article class="panel p-space-md">
+
+              <div class="flex items-center gap-space-sm mb-3">
+                <app-icon name="schema" class="text-secondary" />
+
+                <h4 class="font-headline-sm text-headline-sm">
+                  Technical Pipeline Metrics
+                </h4>
+              </div>
+
+              <div class="space-y-3">
+
+                <div>
+                  <div class="flex justify-between text-body-xs mb-1">
+                    <span>Geotechnical Validation Pass Rate</span>
+                    <strong>94.8%</strong>
+                  </div>
+
+                  <div class="h-2 rounded-full bg-surface-container">
+                    <div class="h-2 rounded-full bg-secondary"
+                         style="width: 94.8%">
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-body-xs mb-1">
+                    <span>Avg. Sign-off Latency</span>
+                    <strong>3.2 hrs</strong>
+                  </div>
+
+                  <div class="h-2 rounded-full bg-surface-container">
+                    <div class="h-2 rounded-full bg-on-secondary-container"
+                         style="width: 65%">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 flex justify-between
+                          border-t border-surface-container-high
+                          pt-3 text-body-xs">
+                <span>Active Wells in Review:</span>
+                <strong>14 Locations</strong>
+              </div>
+            </article>
+
+            <article class="panel p-space-md">
+
+              <div class="flex items-center gap-space-sm mb-2">
+                <app-icon name="terminal" class="text-secondary" />
+
+                <h4 class="font-headline-sm text-headline-sm">
+                  Challenge Architecture Note
+                </h4>
+              </div>
+
+              <p class="text-body-xs text-on-surface-variant leading-relaxed">
+                The frontend uses pre-seeded technical documents,
+                role-based access and an in-memory repository.
+                The repository can be replaced with a REST API
+                when backend integration is available.
+              </p>
+
+              <div class="mt-3 flex items-center gap-2 rounded
+                          bg-surface-container-low px-3 py-2
+                          font-mono-tabular text-body-xs">
+
+                <app-icon name="info" [size]="16" />
+                Seed ref: documents.data.ts
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Right section: Login form -->
+        <section class="lg:col-span-5 xl:col-span-4">
+
+          <div class="sticky top-6 panel p-space-lg">
+
+            <div class="mb-space-md">
+
+              <span class="text-label-sm tracking-wider
+                           text-secondary uppercase">
+                Portal Access
+              </span>
+
+              <h2 class="font-headline-md text-headline-md">
+                Sign In Credentials
+              </h2>
+
+              <p class="text-body-xs text-on-surface-variant">
+                Enter verified engineering credentials
+                or use Quick Demo selection.
+              </p>
+            </div>
+
+            @if (selectedProfile(); as profile) {
+              <div class="mb-4 rounded-lg
+                          bg-surface-container-low p-2.5 text-body-xs">
+
+                <div class="flex items-center justify-between">
+
+                  <span class="font-medium text-secondary">
+                    Active Profile Selected:
+                  </span>
+
+                  <button
+                    type="button"
+                    aria-label="Clear profile"
+                    (click)="clearProfile()">
+
+                    <app-icon name="close" [size]="16" />
+                  </button>
+                </div>
+
+                <div class="font-semibold">
+                  {{ profile.fullName }} ({{ profile.department }})
+                </div>
+              </div>
+            }
+
+            <form
+              class="space-y-4"
+              [formGroup]="loginForm"
+              (ngSubmit)="submit()">
+
+              <div>
+                <label for="username" class="form-label">
+                  Username
+                </label>
+
+                <div class="relative">
+
+                  <app-icon
+                    name="person"
+                    class="absolute left-3 top-3 text-secondary" />
+
+                  <input
+                    id="username"
+                    type="text"
+                    formControlName="username"
+                    autocomplete="username"
+                    class="form-control pl-10"
+                    placeholder="Enter username">
+                </div>
+
+                @if (
+                  loginForm.controls.username.touched &&
+                  loginForm.controls.username.invalid
+                ) {
+                  <p class="mt-1 text-body-xs text-error">
+                    Username is required.
+                  </p>
+                }
+              </div>
+
+              <div>
+                <label for="password" class="form-label">
+                  Password
+                </label>
+
+                <div class="relative">
+
+                  <app-icon
+                    name="lock"
+                    class="absolute left-3 top-3 text-secondary" />
+
+                  <input
+                    id="password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    autocomplete="current-password"
+                    class="form-control pl-10 pr-10"
+                    placeholder="Enter password">
+
+                  <button
+                    type="button"
+                    class="absolute right-3 top-3 text-secondary"
+                    aria-label="Toggle password visibility"
+                    (click)="togglePassword()">
+
+                    <app-icon
+                      [name]="showPassword() ? 'visibility_off' : 'visibility'"
+                      [size]="18" />
+                  </button>
+                </div>
+
+                @if (
+                  loginForm.controls.password.touched &&
+                  loginForm.controls.password.invalid
+                ) {
+                  <p class="mt-1 text-body-xs text-error">
+                    Password is required.
+                  </p>
+                }
+              </div>
+
+              <label class="flex items-center gap-2 text-body-sm">
+
+                <input
+                  type="checkbox"
+                  formControlName="rememberMe"
+                  class="accent-secondary">
+
+                'Remember me
+              </label>
+
+              @if (error()) {
+                <div class="rounded-lg bg-error-container
+                            text-on-error-container p-3 text-body-sm"
+                     role="alert">
+                  {{ error() }}
+                </div>
+              }
+
+              <button type="submit" class="btn-primary w-full py-3">
+                <app-icon name="login" />
+                Access Technical Portal
+              </button>
+            </form>
+
+            <div class="mt-5 rounded-lg bg-surface-container-low p-3">
+
+              <div class="flex items-center gap-2 text-label-sm text-secondary">
+                <app-icon name="verified_user" [size]="16" />
+                Secure Technical Verification
+              </div>
+
+              <p class="mt-1 text-body-xs text-on-surface-variant">
+                Demonstration environment. Do not enter
+                real enterprise credentials.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="mt-space-xl flex flex-wrap justify-between
+                     gap-3 text-body-xs text-on-surface-variant">
+        <span>GeoEnergy Group — Technical Document Workflow</span>
+        <span>ISO 9001 / Gate 4 Verification</span>
+      </footer>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,51 @@
+
+<div
+  class="rounded-xl p-space-md shadow-sm flex flex-col
+         justify-between h-full"
+  [class.bg-error-container]="danger()"
+  [class.bg-surface-container-lowest]="!danger()">
+
+  <div class="flex items-center justify-between gap-2">
+    <span
+      class="font-label-sm text-label-sm uppercase tracking-wider"
+      [class.text-on-error-container]="danger()"
+      [class.text-on-surface-variant]="!danger()">
+      {{ label() }}
+    </span>
+
+    <div
+      class="w-8 h-8 rounded flex items-center justify-center shrink-0"
+      [class.bg-surface-container-lowest]="danger()"
+      [class.bg-surface-container-high]="!danger()"
+      [class.text-error]="danger()"
+      [class.text-secondary]="!danger()">
+
+      <app-icon [name]="icon()" [size]="18" />
+    </div>
+  </div>
+
+  <div class="my-space-sm">
+    <div
+      class="font-headline-xl text-headline-xl tracking-tight"
+      [class.text-error]="danger()"
+      [class.text-on-surface]="!danger()">
+      {{ value() | number:(showProgress() ? '2.0-0' : '1.0-1') }}
+    </div>
+
+    <div class="text-body-xs text-on-surface-variant">
+      {{ description() }}
+    </div>
+  </div>
+
+  @if (showProgress()) {
+    <div class="w-full bg-surface-container rounded-full
+                h-1.5 overflow-hidden">
+      <div
+        class="h-full rounded-full transition-all"
+        [class.bg-error]="danger()"
+        [class.bg-secondary]="!danger()"
+        [style.width.%]="progress()">
+      </div>
+    </div>
+  }
+</div>

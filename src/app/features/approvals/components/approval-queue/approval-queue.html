@@ -1,0 +1,56 @@
+
+<div class="flex flex-col gap-space-md">
+
+  <div class="flex flex-wrap items-center
+              justify-between gap-2 px-space-xs">
+
+    <div class="flex items-center gap-space-xs">
+
+      <span class="w-2.5 h-2.5 rounded-full bg-error">
+      </span>
+
+      <h2 class="font-headline-sm text-headline-sm">
+        Verification Backlog
+      </h2>
+
+      <span class="font-mono-tabular text-[11px]
+                   text-on-surface-variant
+                   bg-surface-container-high px-1.5 py-0.5 rounded">
+        {{ criticalCount() }} Critical
+      </span>
+    </div>
+
+    <span class="text-label-sm text-on-surface-variant">
+      Sorted by SLA Urgency
+    </span>
+  </div>
+
+  <div class="flex flex-col gap-space-sm">
+
+    @for (document of documents(); track document.id) {
+
+      <app-approval-card
+        [document]="document"
+        [selected]="selectedId() === document.id"
+        (selectedDocument)="selectedDocument.emit($event)" />
+
+    } @empty {
+
+      <div class="panel p-space-xl text-center">
+
+        <app-icon
+          name="task_alt"
+          [size]="42"
+          class="text-secondary" />
+
+        <h3 class="mt-3 text-headline-sm">
+          No Pending Documents
+        </h3>
+
+        <p class="mt-1 text-body-xs text-on-surface-variant">
+          The selected verification queue is clear.
+        </p>
+      </div>
+    }
+  </div>
+</div>

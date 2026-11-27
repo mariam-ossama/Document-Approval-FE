@@ -1,0 +1,34 @@
+
+<div class="relative border-l border-outline-variant ml-2">
+
+  @for (event of events(); track event.id) {
+    <div class="relative pl-5 pb-5">
+
+      <span
+        class="absolute -left-[5px] top-1 w-2.5 h-2.5
+               rounded-full bg-secondary ring-4
+               ring-surface-container-lowest">
+      </span>
+
+      <p class="text-label-md text-on-surface">
+        {{ event.action }}
+      </p>
+
+      <p class="text-body-xs text-on-surface-variant mt-1">
+        {{ event.performedBy }}
+        · {{ event.timestamp | date:'dd MMM yyyy, HH:mm' }}
+      </p>
+
+      @if (event.remarks) {
+        <div class="mt-2 rounded bg-surface-container-low
+                    p-2 text-body-sm">
+          {{ event.remarks }}
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="pl-4 text-body-sm text-on-surface-variant">
+      No workflow events recorded.
+    </p>
+  }
+</div>

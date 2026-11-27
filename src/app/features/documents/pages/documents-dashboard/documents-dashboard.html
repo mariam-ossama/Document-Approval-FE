@@ -1,0 +1,252 @@
+
+<div class="flex flex-col w-full space-y-space-lg">
+
+  <!-- Identity and KPI cards -->
+  <section class="grid grid-cols-1 xl:grid-cols-12
+                  gap-gutter-desktop items-stretch">
+
+    <div class="xl:col-span-4 bg-primary-container
+                text-on-primary rounded-xl p-space-lg
+                shadow-md flex flex-col justify-between
+                relative overflow-hidden">
+
+      <div class="absolute -right-10 -bottom-10 w-44 h-44
+                  rounded-full bg-on-tertiary-container/15
+                  blur-2xl pointer-events-none">
+      </div>
+
+      <div class="relative">
+
+        <div class="flex flex-wrap items-center
+                    justify-between gap-2 mb-space-sm">
+
+          <span class="text-label-sm uppercase tracking-wider
+                       text-on-primary-container flex items-center gap-1">
+
+            <span class="w-1.5 h-1.5 rounded-full
+                         bg-on-tertiary-container">
+            </span>
+
+            {{ auth.isManager()
+              ? 'Management Console'
+              : 'Field Engineer Console' }}
+          </span>
+
+          <span class="bg-white/15 px-space-sm py-0.5
+                       rounded text-label-sm">
+            {{ auth.currentUser()?.sector }}
+          </span>
+        </div>
+
+        <h1 class="font-headline-lg text-headline-lg tracking-tight">
+          {{ auth.currentUser()?.fullName }}
+        </h1>
+
+        <p class="text-body-sm text-on-primary-container mt-space-xs">
+          {{ auth.currentUser()?.jobTitle }}
+          · {{ auth.currentUser()?.department }} Unit
+        </p>
+      </div>
+
+      @if (!auth.isManager()) {
+        <div class="relative pt-space-lg mt-space-md">
+
+          <button
+            type="button"
+            class="btn-accent w-full"
+            (click)="openSubmission()">
+
+            <app-icon name="upload_file" />
+
+            <span>Upload Technical Document</span>
+
+            <span class="bg-primary-container/30 px-1.5
+                         py-0.5 rounded text-[10px] uppercase">
+              Gate-4
+            </span>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="xl:col-span-8 grid grid-cols-2
+                md:grid-cols-4 gap-gutter">
+
+      <app-kpi-card
+        label="Total Submissions"
+        icon="folder_special"
+        [value]="statistics().total"
+        [description]="auth.isManager()
+          ? 'All departments'
+          : 'Authored by you'"
+        [progress]="statistics().total ? 100 : 0" />
+
+      <app-kpi-card
+        label="Pending Review"
+        icon="hourglass_top"
+        [value]="statistics().pending"
+        description="Gate 2 &amp; Gate 3"
+        [progress]="percentage(statistics().pending)" />
+
+      <app-kpi-card
+        label="Approved / Cleared"
+        icon="verified"
+        [value]="statistics().approved"
+        description="Signed off by Mona"
+        [progress]="percentage(statistics().approved)" />
+
+      <app-kpi-card
+        label="Needs Revision"
+        icon="warning"
+        [value]="statistics().needsRevision"
+        description="Correction required"
+        [danger]="true"
+        [progress]="statistics().needsRevision ? 100 : 0" />
+    </div>
+  </section>
+
+  <!-- Revision alert -->
+  @if (!auth.isManager()) {
+    @if (revisionRequired(); as document) {
+      <app-revision-alert
+        [document]="document"
+        (revise)="openDetails($event)" />
+    }
+  }
+
+  <!-- Document table -->
+  <section class="panel p-space-lg flex flex-col gap-space-md">
+
+    <div class="flex flex-col lg:flex-row
+                lg:items-center justify-between gap-space-md">
+
+      <div>
+        <h2 class="font-headline-md text-headline-md">
+          Technical Documents
+        </h2>
+
+        <p class="text-body-xs text-on-surface-variant">
+          Track engineering submissions and verification status.
+        </p>
+      </div>
+
+      @if (!auth.isManager()) {
+        <button
+          type="button"
+          class="btn-primary"
+          (click)="openSubmission()">
+
+          <app-icon name="add" [size]="18" />
+          New Submission
+        </button>
+      }
+    </div>
+
+    <!-- Search and status filters -->
+    <div class="flex flex-col lg:flex-row items-stretch
+                lg:items-center justify-between gap-space-md">
+
+      <div class="relative flex-1 max-w-md">
+
+        <app-icon
+          name="search"
+          [size]="18"
+          class="absolute left-3 top-1/2
+                 -translate-y-1/2 text-on-surface-variant" />
+
+        <input
+          type="search"
+          class="form-control pl-10"
+          placeholder="Filter by title, Well ID, or run..."
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)">
+      </div>
+
+      <div class="flex flex-wrap items-center
+                  gap-1 bg-surface-container rounded-lg p-1">
+
+        @for (filter of filters; track filter) {
+
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded text-label-sm
+                   text-on-surface-variant transition-colors"
+            [class.bg-surface-container-lowest]="statusFilter() === filter"
+            [class.shadow-sm]="statusFilter() === filter"
+            [class.text-on-surface]="statusFilter() === filter"
+            (click)="statusFilter.set(filter)">
+
+            {{ filter }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (store.loading()) {
+
+      <div class="py-16 text-center text-secondary">
+        <app-icon name="progress_activity"
+                  class="animate-spin" [size]="32" />
+        <p class="mt-3">Loading technical documents...</p>
+      </div>
+
+    } @else if (store.error()) {
+
+      <div class="rounded-lg bg-error-container p-4 text-error">
+        {{ store.error() }}
+
+        <button
+          type="button"
+          class="btn-secondary ml-3"
+          (click)="store.load()">
+          Retry
+        </button>
+      </div>
+
+    } @else {
+
+      <app-document-table
+        [documents]="filteredDocuments()"
+        [canEdit]="!auth.isManager()"
+        (viewDocument)="openDetails($event)"
+        (reviseDocument)="openRevision($event)"
+        (downloadDocument)="download($event)" />
+    }
+
+    <div class="flex flex-wrap justify-between
+                items-center gap-2 text-body-xs text-on-surface-variant">
+
+      <span>
+        Showing {{ filteredDocuments().length }}
+        of {{ store.myDocuments().length }} submissions
+      </span>
+
+      <button
+        type="button"
+        class="text-secondary hover:underline"
+        (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Document details / feedback -->
+@if (drawerDocument(); as document) {
+
+  <app-feedback-drawer
+    [document]="document"
+    [canRevise]="!auth.isManager()"
+    (closed)="closeDetails()"
+    (revise)="openRevision($event)"
+    (download)="download($event)" />
+}
+
+<!-- Submission and revision modal -->
+@if (modalOpen()) {
+
+  <app-submission-modal
+    [revision]="revisionDocument()"
+    (closed)="closeSubmission()"
+    (completed)="closeSubmission()" />
+}

@@ -1,0 +1,171 @@
+
+<div class="w-full overflow-x-auto">
+
+  <table class="w-full text-left border-collapse min-w-[850px]">
+
+    <thead>
+      <tr class="bg-surface-container-low
+                 text-label-sm text-on-surface-variant uppercase">
+
+        <th class="px-4 py-3 rounded-l-lg">
+          Technical Document
+        </th>
+
+        <th class="px-4 py-3">
+          Department / Well ID
+        </th>
+
+        <th class="px-4 py-3">
+          Version
+        </th>
+
+        <th class="px-4 py-3">
+          Submitted
+        </th>
+
+        <th class="px-4 py-3">
+          Workflow Status
+        </th>
+
+        <th class="px-4 py-3 rounded-r-lg text-right">
+          Actions
+        </th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      @for (document of documents(); track document.id) {
+
+        <tr
+          [class]="document.status === 'Needs Revision' ? 'bg-error-container/20' : ''">
+
+          <td class="px-4 py-4">
+
+            <div class="flex items-start gap-3">
+
+              <div class="w-10 h-10 rounded-lg
+                          bg-surface-container flex items-center
+                          justify-center text-secondary shrink-0">
+
+                <app-icon
+                  [name]="fileIcon(document.type)"
+                  [size]="22" />
+              </div>
+
+              <div class="min-w-0">
+
+                <button
+                  type="button"
+                  class="text-label-md text-left hover:text-secondary"
+                  (click)="viewDocument.emit(document)">
+                  {{ document.title }}
+                </button>
+
+                <p class="font-mono-tabular text-body-xs
+                          text-on-surface-variant mt-1">
+                  {{ document.id }}
+                </p>
+
+                <p class="text-body-xs text-on-surface-variant mt-1">
+                  {{ document.type }} · {{ formatSize(document.fileSize) }}
+                </p>
+              </div>
+            </div>
+          </td>
+
+          <td class="px-4 py-4">
+
+            <p class="text-body-sm">
+              {{ document.department }}
+            </p>
+
+            <p class="font-mono-tabular text-body-xs
+                      text-on-surface-variant">
+              {{ document.wellId }}
+            </p>
+          </td>
+
+          <td class="px-4 py-4">
+
+            <span class="rounded bg-surface-container-high
+                         px-2 py-1 font-mono-tabular text-body-xs">
+              V{{ document.version }}.0
+            </span>
+          </td>
+
+          <td class="px-4 py-4 text-body-sm">
+            {{ document.submittedAt | date:'dd MMM yyyy' }}
+          </td>
+
+          <td class="px-4 py-4">
+
+            <app-status-badge [status]="document.status" />
+
+            <p class="mt-1 text-body-xs text-on-surface-variant">
+              Gate {{ document.gate }}
+            </p>
+          </td>
+
+          <td class="px-4 py-4">
+
+            <div class="flex justify-end items-center gap-1">
+
+              <button
+                type="button"
+                class="icon-button"
+                title="View document details"
+                (click)="viewDocument.emit(document)">
+
+                <app-icon name="visibility" [size]="18" />
+              </button>
+
+              <button
+                type="button"
+                class="icon-button"
+                title="Download document"
+                (click)="downloadDocument.emit(document)">
+
+                <app-icon name="download" [size]="18" />
+              </button>
+
+              @if (
+                canEdit() &&
+                document.status === 'Needs Revision'
+              ) {
+                <button
+                  type="button"
+                  class="icon-button text-error"
+                  title="Submit corrected version"
+                  (click)="reviseDocument.emit(document)">
+
+                  <app-icon name="edit_document" [size]="18" />
+                </button>
+              }
+            </div>
+          </td>
+        </tr>
+
+      } @empty {
+
+        <tr>
+          <td colspan="6" class="py-16 text-center">
+
+            <app-icon
+              name="folder_off"
+              [size]="42"
+              class="text-outline" />
+
+            <p class="mt-3 text-label-md">
+              No matching documents
+            </p>
+
+            <p class="mt-1 text-body-xs text-on-surface-variant">
+              Try changing your search or status filter.
+            </p>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,51 @@
+
+<div class="w-full panel p-space-md flex flex-col
+            lg:flex-row items-start lg:items-center
+            justify-between gap-space-md">
+
+  <div class="flex items-start gap-space-md min-w-0">
+
+    <div class="w-10 h-10 rounded bg-error-container
+                flex items-center justify-center text-error shrink-0">
+
+      <app-icon name="feedback" [size]="22" />
+    </div>
+
+    <div class="min-w-0">
+
+      <div class="flex flex-wrap items-center gap-space-xs">
+
+        <span class="text-label-sm uppercase px-space-xs
+                     py-0.5 rounded bg-error text-on-error">
+          Gate {{ document().gate }} Blocked
+        </span>
+
+        <span class="font-mono-tabular text-mono-tabular font-semibold">
+          DOC-ID: {{ document().id }}
+        </span>
+
+        <span class="text-body-xs text-on-surface-variant">
+          · {{ document().title }}
+        </span>
+      </div>
+
+      <p class="text-body-sm mt-1 line-clamp-2">
+
+        <strong class="text-label-sm">
+          Manager {{ document().reviewedBy || 'Mona' }}:
+        </strong>
+
+        {{ document().feedback }}
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="btn-accent shrink-0 w-full sm:w-auto"
+    (click)="revise.emit(document())">
+
+    <app-icon name="edit_document" [size]="16" />
+    Upload Corrected Version
+  </button>
+</div>

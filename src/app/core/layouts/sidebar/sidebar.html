@@ -1,0 +1,111 @@
+
+@if (mobileOpen()) {
+  <button
+    type="button"
+    aria-label="Close navigation"
+    class="fixed inset-0 top-16 z-30 bg-black/30 lg:hidden"
+    (click)="closed.emit()">
+  </button>
+}
+
+<aside
+  class="fixed left-0 top-16 bottom-0 w-64
+         bg-surface-container-low z-40 flex flex-col
+         justify-between py-space-md
+         shadow-[0_1px_8px_rgba(0,0,0,0.04)]
+         transition-transform duration-200 lg:translate-x-0"
+  [class.-translate-x-full]="!mobileOpen()">
+
+  <div class="flex flex-col gap-space-md px-space-md">
+
+    <div class="px-space-sm">
+
+      <div class="text-label-sm text-on-surface-variant
+                  uppercase tracking-wider mb-space-xs">
+        Operations Workspace
+      </div>
+
+      <div class="font-headline-sm text-headline-sm font-semibold">
+        Technical Portal
+      </div>
+    </div>
+
+    <nav class="flex flex-col gap-space-xs">
+
+      <a
+        routerLink="/documents-dashboard"
+        routerLinkActive="bg-surface-container-high font-bold"
+        class="flex items-center gap-space-sm px-space-sm
+               py-space-xs rounded text-label-md
+               hover:bg-surface-container transition-colors"
+        (click)="closed.emit()">
+
+        <app-icon name="description" [size]="18" />
+        All Submissions
+      </a>
+
+      @if (auth.isManager()) {
+        <a
+          routerLink="/pending-approvals"
+          routerLinkActive="bg-surface-container-high font-bold"
+          class="flex items-center gap-space-sm px-space-sm
+                 py-space-xs rounded text-label-md
+                 hover:bg-surface-container transition-colors"
+          (click)="closed.emit()">
+
+          <app-icon name="pending_actions" [size]="18" />
+          Pending Reviews
+        </a>
+      }
+
+      @if (!auth.isManager()) {
+        <a
+          routerLink="/submit-document"
+          routerLinkActive="bg-surface-container-high font-bold"
+          class="flex items-center gap-space-sm px-space-sm
+                 py-space-xs rounded text-label-md
+                 hover:bg-surface-container transition-colors"
+          (click)="closed.emit()">
+
+          <app-icon name="upload_file" [size]="18" />
+          Upload New CAD/PDF
+        </a>
+      }
+
+      <a
+        routerLink="/audit-and-history"
+        routerLinkActive="bg-surface-container-high font-bold"
+        class="flex items-center gap-space-sm px-space-sm
+               py-space-xs rounded text-label-md
+               hover:bg-surface-container transition-colors"
+        (click)="closed.emit()">
+
+        <app-icon name="verified" [size]="18" />
+        Compliance &amp; History
+      </a>
+    </nav>
+  </div>
+
+  <div class="px-space-md">
+
+    <div class="p-space-sm bg-surface-container rounded">
+
+      <div class="flex items-center gap-space-xs mb-space-xs">
+
+        <app-icon
+          name="lock"
+          [size]="16"
+          class="text-on-surface-variant" />
+
+        <span class="text-label-sm uppercase">
+          ISO 9001 / Gate 4
+        </span>
+      </div>
+
+      <p class="text-body-xs text-on-surface-variant">
+        Strict technical verification enforced under
+        GeoEnergy Group standard.
+      </p>
+    </div>
+  </div>
+</aside>

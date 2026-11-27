@@ -1,0 +1,69 @@
+
+<input
+  #fileInput
+  type="file"
+  accept=".pdf,.dwg,.dxf,.tiff,.tif"
+  class="hidden"
+  (change)="onFileChange($event)">
+
+<div
+  class="rounded-xl border-2 border-dashed
+         border-outline-variant p-space-xl
+         bg-surface-container-low text-center transition-colors"
+  [class.border-secondary]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)">
+
+  <app-icon
+    name="cloud_upload"
+    [size]="36"
+    class="text-secondary" />
+
+  <p class="mt-3 text-label-md">
+    Drag and drop your technical document
+  </p>
+
+  <p class="mt-1 text-body-xs text-on-surface-variant">
+    PDF, DWG, DXF, TIFF — Maximum 50 MB
+  </p>
+
+  <button
+    type="button"
+    class="btn-secondary mt-4"
+    (click)="fileInput.click()">
+    Browse Files
+  </button>
+</div>
+
+@if (selectedFile(); as file) {
+  <div class="mt-3 flex items-center gap-3
+              rounded-lg bg-surface-container p-3">
+
+    <app-icon name="description" class="text-secondary" />
+
+    <div class="flex-1 min-w-0">
+      <p class="truncate text-label-md">
+        {{ file.name }}
+      </p>
+
+      <p class="text-body-xs text-on-surface-variant">
+        {{ formatSize(file.size) }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Remove selected file"
+      (click)="removeFile()">
+      <app-icon name="close" />
+    </button>
+  </div>
+}
+
+@if (error()) {
+  <p class="mt-2 text-body-xs text-error">
+    {{ error() }}
+  </p>
+}
