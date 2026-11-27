@@ -82,26 +82,26 @@
         [progress]="statistics().total ? 100 : 0" />
 
       <app-kpi-card
-        label="Pending Review"
+        label="Pending Approval"
         icon="hourglass_top"
         [value]="statistics().pending"
         description="Gate 2 &amp; Gate 3"
         [progress]="percentage(statistics().pending)" />
 
       <app-kpi-card
-        label="Approved / Cleared"
+        label="Approved"
         icon="verified"
         [value]="statistics().approved"
         description="Signed off by Mona"
         [progress]="percentage(statistics().approved)" />
 
       <app-kpi-card
-        label="Needs Revision"
+        label="Rejected"
         icon="warning"
-        [value]="statistics().needsRevision"
+        [value]="statistics().rejected"
         description="Correction required"
         [danger]="true"
-        [progress]="statistics().needsRevision ? 100 : 0" />
+        [progress]="percentage(statistics().rejected)" />
     </div>
   </section>
 

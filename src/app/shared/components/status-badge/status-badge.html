@@ -1,29 +1,14 @@
 
-@switch (status()) {
-  @case ('Approved') {
-    <span class="inline-flex items-center gap-1 rounded
-                 bg-secondary-fixed px-2 py-1
-                 text-label-sm text-on-secondary-fixed-variant">
-      <app-icon name="verified" [size]="14" />
-      Approved
-    </span>
-  }
+<span
+  class="inline-flex items-center gap-1.5
+         px-2.5 py-1 rounded-full
+         text-label-sm font-semibold whitespace-nowrap"
+  [class]="badgeClass()">
 
-  @case ('Pending Review') {
-    <span class="inline-flex items-center gap-1 rounded
-                 bg-surface-container-high px-2 py-1
-                 text-label-sm text-secondary">
-      <app-icon name="hourglass_top" [size]="14" />
-      Pending Review
-    </span>
-  }
+  <app-icon
+    [name]="icon()"
+    [size]="16" />
 
-  @case ('Needs Revision') {
-    <span class="inline-flex items-center gap-1 rounded
-                 bg-error-container px-2 py-1
-                 text-label-sm text-on-error-container">
-      <app-icon name="warning" [size]="14" />
-      Needs Revision
-    </span>
-  }
-}
+  {{ status() }}
+
+</span>

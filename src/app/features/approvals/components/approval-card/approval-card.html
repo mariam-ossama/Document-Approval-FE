@@ -51,10 +51,10 @@
                 text-secondary shrink-0">
 
       <app-icon
-        [name]="document().type === 'PDF'
-          ? 'picture_as_pdf'
-          : 'architecture'"
-        [size]="24" />
+  [name]="document().fileFormat === 'PDF'
+    ? 'picture_as_pdf'
+    : 'image'"
+  [size]="24" />
     </div>
 
     <div class="min-w-0">
@@ -63,10 +63,10 @@
         {{ document().title }}
       </h3>
 
-      <p class="font-mono-tabular text-body-xs
-                text-on-surface-variant mt-1">
-        {{ document().id }} · {{ document().wellId }}
-      </p>
+      <p class="text-body-xs text-on-surface-variant">
+  {{ document().type }}
+  · {{ document().fileFormat }}
+</p>
     </div>
   </div>
 

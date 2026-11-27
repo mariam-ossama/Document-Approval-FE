@@ -1,5 +1,5 @@
 import { Component, HostListener, inject, input, output, signal } from '@angular/core';
-import { DocumentPriority, TechnicalDocument } from '../../../../core/models/document.model';
+import { DocumentPriority, TechnicalDocument, DocumentType, DOCUMENT_TYPES} from '../../../../core/models/document.model';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
@@ -18,6 +18,8 @@ export class SubmissionModal {
   private readonly store = inject(DocumentStore);
   private readonly notifications = inject(NotificationService);
 
+  readonly documentTypes = DOCUMENT_TYPES;
+
   readonly auth = inject(AuthService);
 
   readonly revision = input<TechnicalDocument | null>(null);
@@ -34,23 +36,38 @@ export class SubmissionModal {
     'High',
     'Critical'
   ];
+readonly submissionForm = this.fb.nonNullable.group({
 
-  readonly submissionForm = this.fb.nonNullable.group({
-    title: ['', [
+  title: [
+    '',
+    [
       Validators.required,
       Validators.maxLength(200)
-    ]],
+    ]
+  ],
 
-    description: ['', Validators.maxLength(2000)],
+  description: [
+    '',
+    Validators.maxLength(2000)
+  ],
 
-    wellId: ['', Validators.required],
+  wellId: [''],
 
-    priority: this.fb.nonNullable.control<DocumentPriority>(
-      'Normal'
-    ),
+  type: this.fb.nonNullable.control<DocumentType>(
+    'Geological Report',
+    Validators.required
+  ),
 
-    notes: ['', Validators.maxLength(2000)]
-  });
+  priority: this.fb.nonNullable.control<DocumentPriority>(
+    'Normal'
+  ),
+
+  notes: [
+    '',
+    Validators.maxLength(2000)
+  ]
+});
+
 
   setFile(file: File | null): void {
     this.selectedFile.set(file);
@@ -92,13 +109,10 @@ export class SubmissionModal {
 
     const values = this.submissionForm.getRawValue();
 
-    if (
-      !revision &&
-      (!values.title.trim() || !values.wellId.trim())
-    ) {
-      this.error.set('Title and Well ID are required.');
-      return;
-    }
+    if (!revision && !values.title.trim()) {
+  this.error.set('Document title is required.');
+  return;
+}
 
     if (revision && !values.notes.trim()) {
       this.error.set('Please describe the corrections made.');
@@ -121,14 +135,17 @@ export class SubmissionModal {
           'Corrected version submitted successfully.'
         );
       } else {
-        result = await this.store.submit({
-          title: values.title.trim(),
-          description: values.description.trim(),
-          wellId: values.wellId.trim(),
-          priority: values.priority,
-          department: user.department,
-          file
-        });
+        
+result = await this.store.submit({
+  title: values.title.trim(),
+  description: values.description.trim(),
+  wellId: values.wellId.trim(),
+  department: user.department,
+  type: values.type,
+  priority: values.priority,
+  file
+});
+
 
         this.notifications.success(
           'Technical document submitted successfully.'

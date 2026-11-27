@@ -15,10 +15,15 @@ export class FileUpload {
   readonly dragging = signal(false);
 
   readonly allowedExtensions = [
-    'pdf', 'dwg', 'dxf', 'tiff', 'tif'
-  ];
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg'
+];
+readonly accept = '.pdf,.png,.jpg,.jpeg';
 
   readonly maxSize = 50 * 1024 * 1024;
+  fileInput: any;
 
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;

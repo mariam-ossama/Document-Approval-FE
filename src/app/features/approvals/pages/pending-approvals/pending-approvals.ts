@@ -86,15 +86,15 @@ export class PendingApprovals {
     }).length;
   });
 
-  readonly revisionCount = computed(() =>
-    this.store.documents().filter(
-      document => document.status === 'Needs Revision'
-    ).length
-  );
+  readonly rejectedCount = computed(() =>
+  this.store.documents().filter(
+    document => document.status === 'Rejected'
+  ).length
+);
 
   readonly averageTurnaround = computed(() => {
     const reviewed = this.store.documents().filter(
-      document => document.status !== 'Pending Review'
+      document => document.status !== 'Pending Approval'
     );
 
     if (!reviewed.length) {

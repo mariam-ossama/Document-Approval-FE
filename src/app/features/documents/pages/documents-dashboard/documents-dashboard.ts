@@ -30,9 +30,9 @@ export class DocumentsDashboard {
 
   readonly filters: StatusFilter[] = [
     'All',
-    'Pending Review',
+    'Pending Approval',
     'Approved',
-    'Needs Revision'
+    'Rejected'
   ];
 
   readonly drawerDocumentId = signal<string | null>(null);
@@ -52,7 +52,7 @@ export class DocumentsDashboard {
 
   readonly revisionRequired = computed(() =>
     this.store.myDocuments().find(
-      document => document.status === 'Needs Revision'
+      document => document.status === 'Rejected'
     ) ?? null
   );
 

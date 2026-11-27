@@ -20,11 +20,11 @@
       [showProgress]="false" />
 
     <app-kpi-card
-      label="Revision Requests"
-      icon="assignment_return"
-      [value]="revisionCount()"
-      description="Returned for technical corrections"
-      [showProgress]="false" />
+  label="Rejected Documents"
+  icon="cancel"
+  [value]="rejectedCount()"
+  description="Returned for corrections"
+  [showProgress]="false" />
 
     <app-kpi-card
       label="Turnaround Latency"

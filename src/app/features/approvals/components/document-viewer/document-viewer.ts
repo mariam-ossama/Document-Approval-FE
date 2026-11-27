@@ -19,21 +19,23 @@ export class DocumentViewer {
   readonly zoom = signal(1);
   readonly expanded = signal(false);
 
-  readonly pdfUrl = computed<SafeResourceUrl | null>(() => {
-    const document = this.document();
+  
+readonly pdfUrl = computed<SafeResourceUrl | null>(() => {
 
-    if (
-      document.type !== 'PDF' ||
-      !document.fileUrl ||
-      !document.fileUrl.startsWith('blob:')
-    ) {
-      return null;
-    }
+  const document = this.document();
 
-    return this.sanitizer.bypassSecurityTrustResourceUrl(
-      document.fileUrl
-    );
-  });
+  if (
+    document.fileFormat !== 'PDF' ||
+    !document.fileUrl ||
+    !document.fileUrl.startsWith('blob:')
+  ) {
+    return null;
+  }
+
+  return this.sanitizer.bypassSecurityTrustResourceUrl(
+    document.fileUrl
+  );
+});
 
   constructor() {
     effect(() => {

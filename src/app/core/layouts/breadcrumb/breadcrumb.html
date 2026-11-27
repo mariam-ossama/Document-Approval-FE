@@ -9,19 +9,19 @@
 
     <a
       routerLink="/documents-dashboard"
-      class="hover:text-on-surface">
+      class="hover:text-on-surface cursor-pointer">
       GeoEnergy
     </a>
 
     <app-icon name="chevron_right" [size]="14" />
 
-    <span>
+    <span class="cursor-pointer">
       {{ auth.currentUser()?.department }} &amp; Technical
     </span>
 
     <app-icon name="chevron_right" [size]="14" />
 
-    <span class="text-on-surface font-semibold">
+    <span class="text-on-surface font-semibold cursor-pointer">
       Workflow Pipeline
     </span>
   </div>

@@ -30,26 +30,29 @@ export class HttpDocumentRepository
     );
   }
 
-  submit(submission: DocumentSubmission, user: User) {
-    const formData = new FormData();
+  
+submit(submission: DocumentSubmission, user: User) {
 
-    formData.append('title', submission.title);
-    formData.append('description', submission.description);
-    formData.append('wellId', submission.wellId);
-    formData.append('department', submission.department);
-    formData.append('priority', submission.priority);
+  const formData = new FormData();
 
-    formData.append(
-      'file',
-      submission.file,
-      submission.file.name
-    );
+  formData.append('title', submission.title);
+  formData.append('description', submission.description);
+  formData.append('wellId', submission.wellId);
+  formData.append('department', submission.department);
+  formData.append('type', submission.type);
+  formData.append('priority', submission.priority);
 
-    return this.http.post<TechnicalDocument>(
-      this.endpoint,
-      formData
-    );
-  }
+  formData.append(
+    'file',
+    submission.file,
+    submission.file.name
+  );
+
+  return this.http.post<TechnicalDocument>(
+    this.endpoint,
+    formData
+  );
+}
 
   revise(revision: DocumentRevision, user: User) {
     const formData = new FormData();

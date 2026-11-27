@@ -12,7 +12,8 @@ import {
   TechnicalDocument,
   DocumentSubmission,
   DocumentRevision,
-  ReviewDecision
+  ReviewDecision,
+  DocumentStatistics
 } from '../models/document.model';
 
 import {
@@ -38,44 +39,56 @@ export class DocumentStore {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly myDocuments = computed(() => {
-    const user = this.auth.currentUser();
+  
+readonly myDocuments = computed<TechnicalDocument[]>(() => {
+  const user = this.auth.currentUser();
 
-    if (!user) {
-      return [];
-    }
+  if (!user) {
+    return [];
+  }
 
-    if (user.role === 'Manager') {
-      return this.documents();
-    }
+  if (user.role === 'Manager') {
+    return this.documents();
+  }
 
-    return this.documents().filter(
-      document => document.authorId === user.id
-    );
-  });
-
-  readonly pendingDocuments = computed(() =>
-    this.documents()
-      .filter(document => document.status === 'Pending Review')
-      .sort((a, b) => a.slaHours - b.slaHours)
+  return this.documents().filter(
+    document => document.authorId === user.id
   );
+});
 
-  readonly statistics = computed(() => {
-    const documents = this.myDocuments();
 
-    return {
-      total: documents.length,
-      pending: documents.filter(
-        d => d.status === 'Pending Review'
-      ).length,
-      approved: documents.filter(
-        d => d.status === 'Approved'
-      ).length,
-      needsRevision: documents.filter(
-        d => d.status === 'Needs Revision'
-      ).length
-    };
-  });
+  
+readonly pendingDocuments = computed(() =>
+  this.documents()
+    .filter(document =>
+      document.status === 'Pending Approval'
+    )
+    .sort((a, b) => a.slaHours - b.slaHours)
+);
+
+  
+readonly statistics = computed<DocumentStatistics>(() => {
+  const documents = this.myDocuments();
+
+  return {
+    total: documents.length,
+
+    pending: documents.filter(
+      document =>
+        document.status === 'Pending Approval'
+    ).length,
+
+    approved: documents.filter(
+      document =>
+        document.status === 'Approved'
+    ).length,
+
+    rejected: documents.filter(
+      document =>
+        document.status === 'Rejected'
+    ).length
+  };
+});
 
   constructor() {
     void this.load();
@@ -135,10 +148,10 @@ export class DocumentStore {
   }
 
   async review(
-    documentId: string,
-    decision: ReviewDecision['decision'],
-    remarks: string
-  ): Promise<TechnicalDocument> {
+  documentId: string,
+  decision: ReviewDecision['decision'],
+  remarks: string
+): Promise<TechnicalDocument> {
     const user = this.auth.currentUser();
 
     if (!user || user.role !== 'Manager') {

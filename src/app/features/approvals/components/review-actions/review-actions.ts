@@ -55,7 +55,7 @@ export class ReviewActions {
 
     this.error.set('');
 
-    if (decision === 'Needs Revision' && !remarks) {
+    if (decision === 'Rejected' && !remarks) {
       this.error.set(
         'Technical remarks are mandatory when returning a document.'
       );

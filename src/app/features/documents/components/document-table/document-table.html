@@ -38,7 +38,7 @@
       @for (document of documents(); track document.id) {
 
         <tr
-          [class]="document.status === 'Needs Revision' ? 'bg-error-container/20' : ''">
+          [class]="document.status === 'Rejected' ? 'bg-error-container/20' : ''">
 
           <td class="px-4 py-4">
 
@@ -49,8 +49,8 @@
                           justify-center text-secondary shrink-0">
 
                 <app-icon
-                  [name]="fileIcon(document.type)"
-                  [size]="22" />
+  [name]="fileIcon(document.fileFormat)"
+  [size]="22" />
               </div>
 
               <div class="min-w-0">
@@ -68,8 +68,13 @@
                 </p>
 
                 <p class="text-body-xs text-on-surface-variant mt-1">
-                  {{ document.type }} · {{ formatSize(document.fileSize) }}
-                </p>
+  {{ document.type }}
+</p>
+
+<p class="text-body-xs text-on-surface-variant mt-1">
+  {{ document.fileFormat }}
+  · {{ formatSize(document.fileSize) }}
+</p>
               </div>
             </div>
           </td>
@@ -131,7 +136,7 @@
 
               @if (
                 canEdit() &&
-                document.status === 'Needs Revision'
+                document.status === 'Rejected'
               ) {
                 <button
                   type="button"

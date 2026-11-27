@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { TechnicalDocument } from '../../../../core/models/document.model';
+import { FileFormat, TechnicalDocument } from '../../../../core/models/document.model';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { DatePipe } from '@angular/common';
@@ -22,17 +22,21 @@ export class DocumentTable {
     return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   }
 
-  fileIcon(type: string): string {
-    switch (type) {
-      case 'PDF':
-        return 'picture_as_pdf';
+  
+fileIcon(format: FileFormat): string {
+  switch (format) {
 
-      case 'DWG':
-      case 'DXF':
-        return 'architecture';
+    case 'PDF':
+      return 'picture_as_pdf';
 
-      default:
-        return 'image';
-    }
+    case 'PNG':
+    case 'JPG':
+    case 'JPEG':
+      return 'image';
+
+    default:
+      return 'description';
   }
+}
+
 }

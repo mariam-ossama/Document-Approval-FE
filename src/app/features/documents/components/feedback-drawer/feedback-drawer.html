@@ -113,14 +113,14 @@
       @if (document().feedback) {
 
         <section class="rounded-xl p-space-md"
-                 [class.bg-error-container]="document().status === 'Needs Revision'"
-                 [class.bg-surface-container]="document().status !== 'Needs Revision'">
+                 [class.bg-error-container]="document().status === 'Rejected'"
+                 [class.bg-surface-container]="document().status !== 'Rejected'">
 
           <div class="flex items-center gap-2">
 
             <app-icon
               name="feedback"
-              [class.text-error]="document().status === 'Needs Revision'" />
+              [class.text-error]="document().status === 'Rejected'" />
 
             <h3 class="font-headline-sm text-headline-sm">
               Manager Feedback
@@ -204,18 +204,20 @@
       </button>
 
       @if (
-        canRevise() &&
-        document().status === 'Needs Revision'
-      ) {
-        <button
-          type="button"
-          class="btn-accent flex-1"
-          (click)="revise.emit(document())">
+  canRevise() &&
+  document().status === 'Rejected'
+) {
+  <button
+    type="button"
+    class="btn-accent flex-1"
+    (click)="revise.emit(document())">
 
-          <app-icon name="upload_file" [size]="18" />
-          Upload Corrected Version
-        </button>
-      }
+    <app-icon name="upload_file" [size]="18" />
+
+    Upload Corrected Version
+
+  </button>
+}
     </footer>
   </section>
 </div>

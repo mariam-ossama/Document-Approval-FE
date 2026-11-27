@@ -136,6 +136,42 @@
                 readonly>
             </div>
 
+
+<div>
+
+  <label for="document-type" class="form-label">
+    Document Type *
+  </label>
+
+  <select
+    id="document-type"
+    formControlName="type"
+    class="form-control">
+
+    @for (type of documentTypes; track type) {
+
+      <option [value]="type">
+        {{ type }}
+      </option>
+
+    }
+
+  </select>
+
+  @if (
+    submissionForm.controls.type.touched &&
+    submissionForm.controls.type.invalid
+  ) {
+
+    <p class="mt-1 text-body-xs text-error">
+      Document type is required.
+    </p>
+
+  }
+
+</div>
+
+
             <div>
               <label for="well-id" class="form-label">
                 Well / Asset ID *

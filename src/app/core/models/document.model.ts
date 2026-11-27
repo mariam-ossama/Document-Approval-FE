@@ -2,15 +2,37 @@
 import { Department } from './user.model';
 
 export type DocumentStatus =
-  | 'Pending Review'
+  | 'Pending Approval'
   | 'Approved'
-  | 'Needs Revision';
+  | 'Rejected';
 
 export type DocumentType =
+  | 'Geological Report'
+  | 'Seismic Interpretation'
+  | 'Well Log'
+  | 'Drilling Program'
+  | 'Monthly Production Report';
+
+export const DOCUMENT_TYPES: DocumentType[] = [
+  'Geological Report',
+  'Seismic Interpretation',
+  'Well Log',
+  'Drilling Program',
+  'Monthly Production Report'
+];
+
+export type FileFormat =
   | 'PDF'
-  | 'DWG'
-  | 'DXF'
-  | 'TIFF';
+  | 'PNG'
+  | 'JPG'
+  | 'JPEG';
+
+export const FILE_FORMATS: FileFormat[] = [
+  'PDF',
+  'PNG',
+  'JPG',
+  'JPEG'
+];
 
 export type DocumentPriority =
   | 'Critical'
@@ -39,22 +61,31 @@ export interface TechnicalDocument {
   description: string;
   wellId: string;
   department: Department;
+
   authorId: string;
   authorName: string;
+
   type: DocumentType;
+  fileFormat: FileFormat;
+
   fileName: string;
   fileSize: number;
+  fileUrl?: string;
+  previewUrl?: string;
+
   version: number;
   status: DocumentStatus;
   priority: DocumentPriority;
+
   gate: number;
+  slaHours: number;
+
   submittedAt: string;
   updatedAt: string;
-  slaHours: number;
+
   feedback?: string;
   reviewedBy?: string;
-  previewUrl?: string;
-  fileUrl?: string;
+
   history: AuditEvent[];
   versions: DocumentVersion[];
 }
@@ -64,6 +95,7 @@ export interface DocumentSubmission {
   description: string;
   wellId: string;
   department: Department;
+  type: DocumentType;
   priority: DocumentPriority;
   file: File;
 }
@@ -76,7 +108,7 @@ export interface DocumentRevision {
 
 export interface ReviewDecision {
   documentId: string;
-  decision: 'Approved' | 'Needs Revision';
+  decision: 'Approved' | 'Rejected';
   remarks: string;
   reviewer: string;
 }
@@ -85,5 +117,5 @@ export interface DocumentStatistics {
   total: number;
   pending: number;
   approved: number;
-  needsRevision: number;
+  rejected: number;
 }

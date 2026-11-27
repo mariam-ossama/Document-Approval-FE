@@ -2,9 +2,10 @@
 <input
   #fileInput
   type="file"
-  accept=".pdf,.dwg,.dxf,.tiff,.tif"
   class="hidden"
-  (change)="onFileChange($event)">
+  accept=".pdf,.png,.jpg,.jpeg"
+  (change)="onFileChange($event)"
+/>
 
 <div
   class="rounded-xl border-2 border-dashed
@@ -24,16 +25,16 @@
     Drag and drop your technical document
   </p>
 
-  <p class="mt-1 text-body-xs text-on-surface-variant">
-    PDF, DWG, DXF, TIFF — Maximum 50 MB
-  </p>
+  <p class="text-body-xs text-on-surface-variant">
+  PDF, PNG, JPG, JPEG — Maximum 50 MB
+</p>
 
   <button
-    type="button"
-    class="btn-secondary mt-4"
-    (click)="fileInput.click()">
-    Browse Files
-  </button>
+  type="button"
+  class="btn-secondary"
+  (click)="fileInput.click()">
+  Browse Files
+</button>
 </div>
 
 @if (selectedFile(); as file) {
