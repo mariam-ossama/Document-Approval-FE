@@ -1,4 +1,3 @@
-
 import { Department } from './user.model';
 
 export type DocumentStatus =
@@ -21,11 +20,7 @@ export const DOCUMENT_TYPES: DocumentType[] = [
   'Monthly Production Report'
 ];
 
-export type FileFormat =
-  | 'PDF'
-  | 'PNG'
-  | 'JPG'
-  | 'JPEG';
+export type FileFormat = 'PDF' | 'PNG' | 'JPG' | 'JPEG';
 
 export const FILE_FORMATS: FileFormat[] = [
   'PDF',
@@ -34,57 +29,48 @@ export const FILE_FORMATS: FileFormat[] = [
   'JPEG'
 ];
 
-export type DocumentPriority =
-  | 'Critical'
-  | 'High'
-  | 'Normal';
-
 export interface AuditEvent {
   id: string;
   action: string;
   performedBy: string;
   timestamp: string;
-  remarks?: string;
+  remarks?: string | null;
 }
 
 export interface DocumentVersion {
   version: number;
   fileName: string;
+  fileFormat: FileFormat;
+  fileSize: number;
   uploadedAt: string;
   uploadedBy: string;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface TechnicalDocument {
   id: string;
   title: string;
-  description: string;
-  wellId: string;
-  department: Department;
+  description?: string | null;
 
+  department: Department;
   authorId: string;
   authorName: string;
 
   type: DocumentType;
   fileFormat: FileFormat;
-
   fileName: string;
   fileSize: number;
-  fileUrl?: string;
-  previewUrl?: string;
+  fileUrl: string;
 
   version: number;
   status: DocumentStatus;
-  priority: DocumentPriority;
-
-  gate: number;
-  slaHours: number;
 
   submittedAt: string;
   updatedAt: string;
+  reviewedAt?: string | null;
 
-  feedback?: string;
-  reviewedBy?: string;
+  feedback?: string | null;
+  reviewedBy?: string | null;
 
   history: AuditEvent[];
   versions: DocumentVersion[];
@@ -93,10 +79,8 @@ export interface TechnicalDocument {
 export interface DocumentSubmission {
   title: string;
   description: string;
-  wellId: string;
   department: Department;
   type: DocumentType;
-  priority: DocumentPriority;
   file: File;
 }
 
@@ -110,7 +94,6 @@ export interface ReviewDecision {
   documentId: string;
   decision: 'Approved' | 'Rejected';
   remarks: string;
-  reviewer: string;
 }
 
 export interface DocumentStatistics {
@@ -118,4 +101,10 @@ export interface DocumentStatistics {
   pending: number;
   approved: number;
   rejected: number;
+}
+
+export interface DocumentFilters {
+  search?: string;
+  status?: DocumentStatus;
+  department?: Department;
 }

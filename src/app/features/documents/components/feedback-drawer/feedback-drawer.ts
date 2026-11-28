@@ -3,10 +3,10 @@ import { TechnicalDocument } from '../../../../core/models/document.model';
 import { Icon } from '../../../../shared/components/icon/icon';
 import { Timeline } from '../../../../shared/components/timeline/timeline';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { DatePipe } from '@angular/common';
+import {DocumentViewer} from '../../../approvals/components/document-viewer/document-viewer';
 
 @Component({
-  imports: [Icon, Timeline, StatusBadge, DatePipe],
+  imports: [Icon, Timeline, StatusBadge, DocumentViewer],
   selector: 'app-feedback-drawer',
   styleUrl: './feedback-drawer.css',
   templateUrl: './feedback-drawer.html',

@@ -2,18 +2,22 @@
 import {
   Injectable,
   computed,
+  effect,
   inject,
-  signal
+  signal,
+  untracked
 } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
 
 import {
-  TechnicalDocument,
-  DocumentSubmission,
+  AuditEvent,
+  DocumentFilters,
   DocumentRevision,
+  DocumentStatistics,
+  DocumentSubmission,
   ReviewDecision,
-  DocumentStatistics
+  TechnicalDocument
 } from '../models/document.model';
 
 import {
@@ -21,110 +25,172 @@ import {
 } from '../repositories/document.repository';
 
 import { AuthService } from '../services/auth.service';
+import { getApiErrorMessage } from '../utils/api-error.utils';
+
+const EMPTY_STATISTICS: DocumentStatistics = {
+  total: 0,
+  pending: 0,
+  approved: 0,
+  rejected: 0
+};
 
 @Injectable({
   providedIn: 'root'
 })
 export class DocumentStore {
-  private readonly repository = inject(
-    DOCUMENT_REPOSITORY
-  );
-
+  private readonly repository = inject(DOCUMENT_REPOSITORY);
   private readonly auth = inject(AuthService);
 
-  private readonly state = signal<TechnicalDocument[]>([]);
+  private requestId = 0;
 
-  readonly documents = this.state.asReadonly();
+  private readonly documentState =
+    signal<TechnicalDocument[]>([]);
+
+  private readonly statisticsState =
+    signal<DocumentStatistics>(EMPTY_STATISTICS);
+
+  readonly documents = this.documentState.asReadonly();
+
+  readonly statistics = this.statisticsState.asReadonly();
 
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  
-readonly myDocuments = computed<TechnicalDocument[]>(() => {
-  const user = this.auth.currentUser();
+  readonly myDocuments = computed(() => {
+    const user = this.auth.currentUser();
 
-  if (!user) {
-    return [];
-  }
+    if (!user) {
+      return [];
+    }
 
-  if (user.role === 'Manager') {
-    return this.documents();
-  }
+    if (user.role === 'Manager') {
+      return this.documents();
+    }
 
-  return this.documents().filter(
-    document => document.authorId === user.id
+    return this.documents().filter(
+      document => document.authorId === user.id
+    );
+  });
+
+  readonly pendingDocuments = computed(() =>
+    this.myDocuments()
+      .filter(
+        document => document.status === 'Pending Approval'
+      )
+      .sort(
+        (a, b) =>
+          Date.parse(a.submittedAt) -
+          Date.parse(b.submittedAt)
+      )
   );
-});
 
-
-  
-readonly pendingDocuments = computed(() =>
-  this.documents()
-    .filter(document =>
-      document.status === 'Pending Approval'
+  readonly rejectedDocuments = computed(() =>
+    this.myDocuments().filter(
+      document => document.status === 'Rejected'
     )
-    .sort((a, b) => a.slaHours - b.slaHours)
-);
+  );
 
-  
-readonly statistics = computed<DocumentStatistics>(() => {
-  const documents = this.myDocuments();
-
-  return {
-    total: documents.length,
-
-    pending: documents.filter(
-      document =>
-        document.status === 'Pending Approval'
-    ).length,
-
-    approved: documents.filter(
-      document =>
-        document.status === 'Approved'
-    ).length,
-
-    rejected: documents.filter(
-      document =>
-        document.status === 'Rejected'
-    ).length
-  };
-});
+  readonly approvedDocuments = computed(() =>
+    this.myDocuments().filter(
+      document => document.status === 'Approved'
+    )
+  );
 
   constructor() {
-    void this.load();
+    effect(() => {
+      const user = this.auth.currentUser();
+
+      untracked(() => {
+        this.clear();
+
+        if (user) {
+          void this.load();
+        }
+      });
+    });
   }
 
-  async load(): Promise<void> {
+  async load(
+    filters?: DocumentFilters
+  ): Promise<void> {
+    if (!this.auth.isAuthenticated()) {
+      this.clear();
+      return;
+    }
+
+    const currentRequest = ++this.requestId;
+    const token = this.auth.accessToken();
+
     this.loading.set(true);
     this.error.set(null);
 
     try {
-      const documents = await firstValueFrom(
-        this.repository.getAll()
-      );
+      const [documents, statistics] = await Promise.all([
+        firstValueFrom(
+          this.repository.getAll(filters)
+        ),
+        firstValueFrom(
+          this.repository.getStatistics()
+        )
+      ]);
 
-      this.state.set(documents);
+      if (
+        currentRequest !== this.requestId ||
+        token !== this.auth.accessToken()
+      ) {
+        return;
+      }
+
+      this.documentState.set(documents);
+      this.statisticsState.set(statistics);
     } catch (error) {
-      this.setError(error);
+      if (
+        currentRequest === this.requestId &&
+        token === this.auth.accessToken()
+      ) {
+        this.error.set(getApiErrorMessage(error));
+      }
     } finally {
-      this.loading.set(false);
+      if (currentRequest === this.requestId) {
+        this.loading.set(false);
+      }
     }
+  }
+
+  async getById(
+    id: string
+  ): Promise<TechnicalDocument> {
+    return firstValueFrom(
+      this.repository.getById(id)
+    );
+  }
+
+  async getHistory(
+    id: string
+  ): Promise<AuditEvent[]> {
+    return firstValueFrom(
+      this.repository.getHistory(id)
+    );
   }
 
   async submit(
     submission: DocumentSubmission
   ): Promise<TechnicalDocument> {
-    const user = this.auth.currentUser();
-
-    if (!user || user.role !== 'Engineer') {
-      throw new Error('Only engineers can submit documents.');
+    if (!this.auth.isEngineer()) {
+      throw new Error(
+        'Only engineers can submit documents.'
+      );
     }
 
+    const token = this.auth.accessToken();
+
     const document = await firstValueFrom(
-      this.repository.submit(submission, user)
+      this.repository.submit(submission)
     );
 
-    this.state.update(items => [document, ...items]);
+    if (token === this.auth.accessToken()) {
+      await this.load();
+    }
 
     return document;
   }
@@ -132,59 +198,76 @@ readonly statistics = computed<DocumentStatistics>(() => {
   async revise(
     revision: DocumentRevision
   ): Promise<TechnicalDocument> {
-    const user = this.auth.currentUser();
-
-    if (!user) {
-      throw new Error('Authentication required.');
+    if (!this.auth.isEngineer()) {
+      throw new Error(
+        'Only engineers can resubmit documents.'
+      );
     }
 
+    const token = this.auth.accessToken();
+
     const document = await firstValueFrom(
-      this.repository.revise(revision, user)
+      this.repository.revise(revision)
     );
 
-    this.updateDocument(document);
+    if (token === this.auth.accessToken()) {
+      await this.load();
+    }
 
     return document;
   }
 
   async review(
-  documentId: string,
-  decision: ReviewDecision['decision'],
-  remarks: string
-): Promise<TechnicalDocument> {
-    const user = this.auth.currentUser();
-
-    if (!user || user.role !== 'Manager') {
-      throw new Error('Manager access required.');
+    documentId: string,
+    decision: ReviewDecision['decision'],
+    remarks: string
+  ): Promise<TechnicalDocument> {
+    if (!this.auth.isManager()) {
+      throw new Error(
+        'Only managers can approve or reject documents.'
+      );
     }
+
+    const token = this.auth.accessToken();
 
     const document = await firstValueFrom(
       this.repository.review({
         documentId,
         decision,
-        remarks,
-        reviewer: user.fullName
+        remarks
       })
     );
 
-    this.updateDocument(document);
+    if (token === this.auth.accessToken()) {
+      await this.load();
+    }
 
     return document;
   }
 
-  private updateDocument(document: TechnicalDocument): void {
-    this.state.update(items =>
-      items.map(item =>
-        item.id === document.id ? document : item
+  async getFile(
+    id: string,
+    version?: number,
+    download = false
+  ): Promise<Blob> {
+    return firstValueFrom(
+      this.repository.getFile(
+        id,
+        version,
+        download
       )
     );
   }
 
-  private setError(error: unknown): void {
-    this.error.set(
-      error instanceof Error
-        ? error.message
-        : 'An unexpected error occurred.'
-    );
+  clear(): void {
+    this.requestId++;
+
+    this.documentState.set([]);
+    this.statisticsState.set({
+      ...EMPTY_STATISTICS
+    });
+
+    this.loading.set(false);
+    this.error.set(null);
   }
 }

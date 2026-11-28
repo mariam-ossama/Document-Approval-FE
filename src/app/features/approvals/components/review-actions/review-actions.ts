@@ -5,7 +5,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
 
 
 export interface ReviewAction {
-  decision: ReviewDecision['decision'];
+  decision: 'Approved' | 'Rejected';
   remarks: string;
 }
 
@@ -46,26 +46,34 @@ export class ReviewActions {
     this.error.set('');
   }
 
-  submit(decision: ReviewDecision['decision']): void {
-    if (this.busy()) {
-      return;
-    }
-
-    const remarks = this.remarks().trim();
-
-    this.error.set('');
-
-    if (decision === 'Rejected' && !remarks) {
-      this.error.set(
-        'Technical remarks are mandatory when returning a document.'
-      );
-
-      return;
-    }
-
-    this.submitted.emit({
-      decision,
-      remarks
-    });
+  submit(decision: ReviewAction['decision']): void {
+  if (this.busy()) {
+    return;
   }
+
+  const remarks = this.remarks().trim();
+
+  if (decision === 'Rejected' && !remarks) {
+    this.error.set(
+      'A rejection comment is required.'
+    );
+
+    return;
+  }
+
+  if (remarks.length > 1000) {
+    this.error.set(
+      'The comment cannot exceed 1000 characters.'
+    );
+
+    return;
+  }
+
+  this.error.set("");
+
+  this.submitted.emit({
+    decision,
+    remarks
+  });
+}
 }

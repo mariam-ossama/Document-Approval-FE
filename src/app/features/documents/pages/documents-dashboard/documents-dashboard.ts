@@ -11,6 +11,11 @@ import { FeedbackDrawer } from '../../components/feedback-drawer/feedback-drawer
 import { SubmissionModal } from '../../components/submission-modal/submission-modal';
 import { FormsModule } from '@angular/forms';
 
+import {DocumentFileService} from '../../../../core/services/document-file.service';
+
+import {getApiErrorMessage} from '../../../../core/utils/api-error.utils';
+import { Department } from '../../../../core/models/user.model';
+
 type StatusFilter = 'All' | DocumentStatus;
 
 @Component({
@@ -22,11 +27,14 @@ type StatusFilter = 'All' | DocumentStatus;
 export class DocumentsDashboard {
   readonly auth = inject(AuthService);
   readonly store = inject(DocumentStore);
+  private readonly files = inject(DocumentFileService);
 
   private readonly notifications = inject(NotificationService);
 
   readonly search = signal('');
   readonly statusFilter = signal<StatusFilter>('All');
+
+  readonly statistics = this.store.statistics;
 
   readonly filters: StatusFilter[] = [
     'All',
@@ -48,35 +56,41 @@ export class DocumentsDashboard {
   readonly revisionDocument =
     signal<TechnicalDocument | null>(null);
 
-  readonly statistics = this.store.statistics;
 
   readonly revisionRequired = computed(() =>
-    this.store.myDocuments().find(
-      document => document.status === 'Rejected'
-    ) ?? null
-  );
+  this.store.myDocuments().find(
+    document => document.status === 'Rejected'
+  ) ?? null
+);
 
+
+readonly departmentFilter =
+  signal<Department | 'All'>('All');
   readonly filteredDocuments = computed(() => {
-    const search = this.search().trim().toLowerCase();
-    const status = this.statusFilter();
+  const search = this.search().trim().toLowerCase();
+  const status = this.statusFilter();
+  const department = this.departmentFilter();
 
-    return this.store.myDocuments().filter(document => {
-      const matchesStatus =
-        status === 'All' || document.status === status;
+  return this.store.myDocuments().filter(document => {
+    const matchesSearch =
+      !search ||
+      document.title.toLowerCase().includes(search);
 
-      const searchableText = [
-        document.title,
-        document.id,
-        document.wellId,
-        document.department,
-        document.authorName,
-        document.fileName
-      ].join(' ').toLowerCase();
+    const matchesStatus =
+      status === 'All' ||
+      document.status === status;
 
-      return matchesStatus &&
-        searchableText.includes(search);
-    });
+    const matchesDepartment =
+      department === 'All' ||
+      document.department === department;
+
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesDepartment
+    );
   });
+});
 
   percentage(value: number): number {
     const total = this.statistics().total;
@@ -108,26 +122,19 @@ export class DocumentsDashboard {
     this.drawerDocumentId.set(null);
   }
 
-  download(document: TechnicalDocument): void {
-    if (!document.fileUrl) {
-      this.notifications.show(
-        'This seeded document does not have an attached file.'
-      );
-
-      return;
-    }
-
-    const anchor = window.document.createElement('a');
-
-    anchor.href = document.fileUrl;
-    anchor.download = document.fileName;
-
-    anchor.click();
+ async download(
+  document: TechnicalDocument
+): Promise<void> {
+  try {
+    await this.files.download(document);
+  } catch (error) {
+    this.notifications.error(
+      getApiErrorMessage(error)
+    );
   }
-
-  clearFilters(): void {
-    this.search.set('');
-    this.statusFilter.set('All');
-  }
+}
+async refresh(): Promise<void> {
+  await this.store.load();
+}
 
 }

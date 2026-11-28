@@ -46,247 +46,149 @@
     </header>
 
     <form
-      [formGroup]="submissionForm"
-      (ngSubmit)="submit()">
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  class="space-y-4"
+>
+  @if (!revision()) {
 
-      <div class="p-space-lg space-y-space-md">
+    <div>
+      <label class="form-label">
+        Document Title *
+      </label>
 
-        @if (revision(); as document) {
+      <input
+        formControlName="title"
+        class="form-control"
+        maxlength="250"
+        placeholder="Enter document title"
+      />
+    </div>
 
-          <div class="rounded-lg bg-surface-container-low p-4">
+    <div>
+      <label class="form-label">
+        Department *
+      </label>
 
-            <p class="text-label-sm text-secondary uppercase">
-              Revising Existing Document
-            </p>
+      <select
+        formControlName="department"
+        class="form-control"
+      >
+        @for (department of departments; track department) {
+          <option [value]="department">
+            {{ department }}
+          </option>
+        }
+      </select>
+    </div>
 
-            <p class="mt-1 text-label-md">
-              {{ document.title }}
-            </p>
+    <div>
+      <label class="form-label">
+        Document Type *
+      </label>
 
-            <p class="font-mono-tabular text-body-xs
-                      text-on-surface-variant mt-1">
-              {{ document.id }}
-              · V{{ document.version }}.0
-              → V{{ document.version + 1 }}.0
-            </p>
-          </div>
+      <select
+        formControlName="type"
+        class="form-control"
+      >
+        @for (type of documentTypes; track type) {
+          <option [value]="type">
+            {{ type }}
+          </option>
+        }
+      </select>
+    </div>
 
-          <div class="rounded-lg bg-error-container
-                      text-on-error-container p-4">
+    <div>
+      <label class="form-label">
+        Description
+      </label>
 
-            <p class="text-label-md flex items-center gap-2">
-              <app-icon name="warning" />
-              Required Corrections
-            </p>
+      <textarea
+        formControlName="description"
+        class="form-control"
+        maxlength="2000"
+        rows="4"
+      ></textarea>
+    </div>
 
-            <p class="mt-2 text-body-sm">
-              {{ document.feedback }}
-            </p>
-          </div>
+  } @else {
 
-          <div>
-            <label for="revision-notes" class="form-label">
-              Revision Notes *
-            </label>
+    <div class="rounded-lg bg-surface-container p-4">
+      <p class="font-label-md">
+        {{ revision()?.title }}
+      </p>
 
-            <textarea
-              id="revision-notes"
-              formControlName="notes"
-              rows="4"
-              maxlength="2000"
-              class="form-control resize-y"
-              placeholder="Describe how the manager's feedback was addressed...">
-            </textarea>
-          </div>
+      <p class="text-secondary">
+        Current version: {{ revision()?.version }}
+      </p>
+    </div>
 
-        } @else {
+    @if (revision()?.feedback) {
+      <div class="rounded-lg bg-error-container p-4">
+        <p class="font-label-md text-error">
+          Manager Feedback
+        </p>
 
-          <div>
-            <label for="document-title" class="form-label">
-              Technical Document Title *
-            </label>
-
-            <input
-              id="document-title"
-              type="text"
-              formControlName="title"
-              maxlength="200"
-              class="form-control"
-              placeholder="Enter document title">
-
-            @if (
-              submissionForm.controls.title.touched &&
-              submissionForm.controls.title.invalid
-            ) {
-              <p class="mt-1 text-body-xs text-error">
-                Document title is required.
-              </p>
-            }
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-            <div>
-              <label class="form-label">Department</label>
-
-              <input
-                type="text"
-                class="form-control opacity-70"
-                [value]="auth.currentUser()?.department || ''"
-                readonly>
-            </div>
-
-
-<div>
-
-  <label for="document-type" class="form-label">
-    Document Type *
-  </label>
-
-  <select
-    id="document-type"
-    formControlName="type"
-    class="form-control">
-
-    @for (type of documentTypes; track type) {
-
-      <option [value]="type">
-        {{ type }}
-      </option>
-
+        <p>{{ revision()?.feedback }}</p>
+      </div>
     }
 
-  </select>
+    <div>
+      <label class="form-label">
+        Revision Notes
+      </label>
 
-  @if (
-    submissionForm.controls.type.touched &&
-    submissionForm.controls.type.invalid
-  ) {
-
-    <p class="mt-1 text-body-xs text-error">
-      Document type is required.
-    </p>
+      <textarea
+        formControlName="notes"
+        class="form-control"
+        maxlength="1000"
+        rows="4"
+        placeholder="Describe the corrections made"
+      ></textarea>
+    </div>
 
   }
 
-</div>
+  <app-file-upload
+    (fileSelected)="setFile($event)"
+  />
 
+  @if (error()) {
+    <div
+      role="alert"
+      class="rounded-lg bg-error-container p-3 text-error"
+    >
+      {{ error() }}
+    </div>
+  }
 
-            <div>
-              <label for="well-id" class="form-label">
-                Well / Asset ID *
-              </label>
+  <div class="flex justify-end gap-3">
 
-              <input
-                id="well-id"
-                type="text"
-                formControlName="wellId"
-                class="form-control"
-                placeholder="e.g. WD-04">
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="busy()"
+      (click)="close()"
+    >
+      Cancel
+    </button>
 
-              @if (
-                submissionForm.controls.wellId.touched &&
-                submissionForm.controls.wellId.invalid
-              ) {
-                <p class="mt-1 text-body-xs text-error">
-                  Well ID is required.
-                </p>
-              }
-            </div>
-          </div>
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="busy() || !selectedFile() || form.invalid"
+    >
+      @if (busy()) {
+        Processing...
+      } @else if (revision()) {
+        Resubmit Document
+      } @else {
+        Submit Document
+      }
+    </button>
 
-          <div>
-            <label for="priority" class="form-label">
-              Verification Priority
-            </label>
-
-            <select
-              id="priority"
-              formControlName="priority"
-              class="form-control">
-
-              @for (priority of priorities; track priority) {
-                <option [value]="priority">{{ priority }}</option>
-              }
-            </select>
-          </div>
-
-          <div>
-            <label for="description" class="form-label">
-              Technical Description
-            </label>
-
-            <textarea
-              id="description"
-              formControlName="description"
-              rows="3"
-              maxlength="2000"
-              class="form-control resize-y"
-              placeholder="Provide context for the reviewing manager...">
-            </textarea>
-          </div>
-        }
-
-        <div>
-          <label class="form-label">Document Attachment *</label>
-
-          <app-file-upload
-            (fileSelected)="setFile($event)" />
-        </div>
-
-        @if (error()) {
-          <div class="rounded-lg bg-error-container
-                      text-on-error-container p-3 text-body-sm"
-               role="alert">
-            {{ error() }}
-          </div>
-        }
-
-        <div class="flex items-start gap-2 rounded-lg
-                    bg-surface-container-low p-3">
-
-          <app-icon
-            name="verified_user"
-            class="text-secondary"
-            [size]="20" />
-
-          <p class="text-body-xs text-on-surface-variant">
-            Submitted documents enter the technical verification
-            pipeline and require management approval.
-            All workflow actions are recorded in the audit history.
-          </p>
-        </div>
-      </div>
-
-      <footer class="sticky bottom-0 bg-surface-container-lowest
-                     border-t border-surface-container-high
-                     p-space-md flex justify-end gap-3">
-
-        <button
-          type="button"
-          class="btn-secondary"
-          [disabled]="busy()"
-          (click)="close()">
-          Cancel
-        </button>
-
-        <button
-          type="submit"
-          class="btn-accent"
-          [disabled]="busy()">
-
-          @if (busy()) {
-            <app-icon name="progress_activity" class="animate-spin" />
-            Submitting...
-          } @else {
-            <app-icon name="cloud_upload" />
-
-            {{ revision()
-              ? 'Resubmit Document'
-              : 'Submit for Verification' }}
-          }
-        </button>
-      </footer>
-    </form>
+  </div>
+</form>
   </section>
 </div>

@@ -11,6 +11,7 @@ import { DocumentViewer } from '../../components/document-viewer/document-viewer
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { KpiCard } from '../../../../shared/components/kpi-card/kpi-card';
 import {ApprovalQueue} from '../../components/approval-queue/approval-queue';
+import { getApiErrorMessage } from '../../../../core/utils/api-error.utils';
 
 type DepartmentFilter = 'All' | Department;
 
@@ -32,47 +33,44 @@ export class PendingApprovals {
     'Drilling'
   ];
 
-  readonly department = signal<DepartmentFilter>('All');
-  readonly search = signal('');
+  readonly pendingDocuments = this.store.pendingDocuments;
+
   readonly urgentOnly = signal(false);
 
+  readonly search = signal('');
+
+  readonly statistics = this.store.statistics;
+
+readonly department =
+  signal<Department | 'All'>('All');
+
+readonly filteredDocuments = computed(() => {
+  const search = this.search().trim().toLowerCase();
+  const department = this.department();
+
+  return this.pendingDocuments().filter(document => {
+    const matchesSearch =
+      !search ||
+      document.title.toLowerCase().includes(search) ||
+      document.authorName.toLowerCase().includes(search);
+
+    const matchesDepartment =
+      department === 'All' ||
+      document.department === department;
+
+    return matchesSearch && matchesDepartment;
+  });
+});
+
   readonly selectedId = signal<string | null>(null);
-  readonly busy = signal(false);
 
-  readonly filteredDocuments = computed(() => {
-    const department = this.department();
-    const search = this.search().trim().toLowerCase();
-    const urgent = this.urgentOnly();
+readonly selectedDocument = computed(() => {
+  const documents = this.filteredDocuments();
 
-    return this.store.pendingDocuments().filter(document => {
-      const departmentMatch =
-        department === 'All' ||
-        document.department === department;
-
-      const searchMatch = [
-        document.title,
-        document.id,
-        document.wellId,
-        document.authorName,
-        document.fileName
-      ].join(' ').toLowerCase().includes(search);
-
-      const urgentMatch =
-        !urgent ||
-        document.priority === 'Critical' ||
-        document.slaHours <= 4;
-
-      return departmentMatch && searchMatch && urgentMatch;
-    });
-  });
-
-  readonly selectedDocument = computed(() => {
-    const documents = this.filteredDocuments();
-
-    return documents.find(
-      document => document.id === this.selectedId()
-    ) ?? documents[0] ?? null;
-  });
+  return documents.find(
+    document => document.id === this.selectedId()
+  ) ?? documents[0] ?? null;
+});
 
   readonly approvedThisMonth = computed(() => {
     const now = new Date();
@@ -133,39 +131,42 @@ export class PendingApprovals {
     this.selectedId.set(null);
   }
 
-  async review(action: ReviewAction): Promise<void> {
-    const document = this.selectedDocument();
+  readonly busy = signal(false);
 
-    if (!document || this.busy()) {
-      return;
-    }
+async review(action: {
+  decision: 'Approved' | 'Rejected';
+  remarks: string;
+}): Promise<void> {
+  const document = this.selectedDocument();
 
-    this.busy.set(true);
-
-    try {
-      await this.store.review(
-        document.id,
-        action.decision,
-        action.remarks
-      );
-
-      this.notifications.success(
-        action.decision === 'Approved'
-          ? `${document.id} approved successfully.`
-          : `${document.id} returned for revision.`
-      );
-
-      this.selectedId.set(null);
-
-    } catch (error) {
-      this.notifications.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to record the review decision.'
-      );
-
-    } finally {
-      this.busy.set(false);
-    }
+  if (!document || this.busy()) {
+    return;
   }
+
+  this.busy.set(true);
+
+  try {
+    await this.store.review(
+      document.id,
+      action.decision,
+      action.remarks
+    );
+
+    this.notifications.success(
+      action.decision === 'Approved'
+        ? 'Document approved successfully.'
+        : 'Document rejected successfully.'
+    );
+
+    this.selectedId.set(null);
+  } catch (error) {
+    this.notifications.error(
+      getApiErrorMessage(error)
+    );
+
+    await this.store.load();
+  } finally {
+    this.busy.set(false);
+  }
+}
 }

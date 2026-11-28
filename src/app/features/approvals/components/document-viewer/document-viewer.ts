@@ -1,86 +1,178 @@
-import { Component, computed, effect, inject, signal, input } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { NotificationService } from '../../../../core/services/notification.service';
-import { TechnicalDocument } from '../../../../core/models/document.model';
-import { Icon } from '../../../../shared/components/icon/icon';
+
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal
+} from '@angular/core';
+
+import {
+  DomSanitizer
+} from '@angular/platform-browser';
+
+import {
+  TechnicalDocument
+} from '../../../../core/models/document.model';
+
+import {
+  DocumentFileService
+} from '../../../../core/services/document-file.service';
+
+import {
+  NotificationService
+} from '../../../../core/services/notification.service';
+
+import {
+  getApiErrorMessage
+} from '../../../../core/utils/api-error.utils';
+
+import {
+  Icon
+} from '../../../../shared/components/icon/icon';
 
 @Component({
-  imports: [Icon],
   selector: 'app-document-viewer',
-  styleUrl: './document-viewer.css',
+  standalone: true,
+  imports: [Icon],
   templateUrl: './document-viewer.html',
+  styleUrl: './document-viewer.css'
 })
 export class DocumentViewer {
+  private readonly files = inject(DocumentFileService);
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly notifications = inject(NotificationService);
+  private readonly notification = inject(NotificationService);
 
-  readonly document = input.required<TechnicalDocument>();
+  readonly document =
+    input.required<TechnicalDocument>();
 
-  readonly zoom = signal(1);
+  readonly previewUrl = signal<string | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly zoom = signal(100);
   readonly expanded = signal(false);
 
-  
-readonly pdfUrl = computed<SafeResourceUrl | null>(() => {
+  readonly selectedVersion =
+    signal<number | null>(null);
 
-  const document = this.document();
+  readonly activeVersion = computed(() => {
+    const document = this.document();
 
-  if (
-    document.fileFormat !== 'PDF' ||
-    !document.fileUrl ||
-    !document.fileUrl.startsWith('blob:')
-  ) {
-    return null;
-  }
+    return document.versions.find(
+      version =>
+        version.version === this.selectedVersion()
+    ) ?? document.versions.find(
+      version => version.version === document.version
+    );
+  });
 
-  return this.sanitizer.bypassSecurityTrustResourceUrl(
-    document.fileUrl
+  readonly isPdf = computed(() =>
+    (
+      this.activeVersion()?.fileFormat ??
+      this.document().fileFormat
+    ) === 'PDF'
   );
-});
+
+  readonly pdfUrl = computed(() => {
+    const url = this.previewUrl();
+
+    if (!url || !this.isPdf()) {
+      return null;
+    }
+
+    return this.sanitizer
+      .bypassSecurityTrustResourceUrl(url);
+  });
 
   constructor() {
     effect(() => {
-      this.document().id;
-      this.zoom.set(1);
+      const document = this.document();
+
+      this.selectedVersion.set(document.version);
+      this.zoom.set(100);
       this.expanded.set(false);
+    });
+
+    effect(onCleanup => {
+      const document = this.document();
+      const version =
+        this.selectedVersion() ?? document.version;
+
+      let disposed = false;
+      let objectUrl: string | null = null;
+
+      this.loading.set(true);
+      this.error.set(null);
+      this.previewUrl.set(null);
+
+      void this.files
+        .createPreviewUrl(document.id, version)
+        .then(url => {
+          if (disposed) {
+            this.files.revokePreviewUrl(url);
+            return;
+          }
+
+          objectUrl = url;
+          this.previewUrl.set(url);
+        })
+        .catch(error => {
+          if (!disposed) {
+            this.error.set(
+              getApiErrorMessage(error)
+            );
+          }
+        })
+        .finally(() => {
+          if (!disposed) {
+            this.loading.set(false);
+          }
+        });
+
+      onCleanup(() => {
+        disposed = true;
+
+        if (objectUrl) {
+          this.files.revokePreviewUrl(objectUrl);
+        }
+      });
     });
   }
 
+  selectVersion(version: number): void {
+    this.selectedVersion.set(version);
+    this.zoom.set(100);
+  }
+
   zoomIn(): void {
-    this.zoom.update(value =>
-      Math.min(2, Number((value + 0.2).toFixed(1)))
+    this.zoom.update(
+      value => Math.min(value + 25, 200)
     );
   }
 
   zoomOut(): void {
-    this.zoom.update(value =>
-      Math.max(1, Number((value - 0.2).toFixed(1)))
+    this.zoom.update(
+      value => Math.max(value - 25, 50)
     );
-  }
-
-  resetZoom(): void {
-    this.zoom.set(1);
   }
 
   toggleExpanded(): void {
     this.expanded.update(value => !value);
   }
 
-  download(): void {
-    const document = this.document();
-
-    if (!document.fileUrl) {
-      this.notifications.show(
-        'No downloadable attachment is available for this seed document.'
+  async download(): Promise<void> {
+    try {
+      await this.files.download(
+        this.document(),
+        this.selectedVersion() ??
+          this.document().version
       );
-
-      return;
+    } catch (error) {
+      this.notification.error(
+        getApiErrorMessage(error)
+      );
     }
-
-    const anchor = window.document.createElement('a');
-
-    anchor.href = document.fileUrl;
-    anchor.download = document.fileName;
-
-    anchor.click();
   }
 }

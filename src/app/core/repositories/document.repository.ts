@@ -1,32 +1,48 @@
-
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
-  TechnicalDocument,
-  DocumentSubmission,
+  AuditEvent,
+  DocumentFilters,
   DocumentRevision,
-  ReviewDecision
+  DocumentStatistics,
+  DocumentSubmission,
+  ReviewDecision,
+  TechnicalDocument
 } from '../models/document.model';
 
-import { User } from '../models/user.model';
-
 export interface DocumentRepository {
-  getAll(): Observable<TechnicalDocument[]>;
+  getAll(
+    filters?: DocumentFilters
+  ): Observable<TechnicalDocument[]>;
+
+  getById(
+    id: string
+  ): Observable<TechnicalDocument>;
 
   submit(
-    submission: DocumentSubmission,
-    user: User
+    submission: DocumentSubmission
   ): Observable<TechnicalDocument>;
 
   revise(
-    revision: DocumentRevision,
-    user: User
+    revision: DocumentRevision
   ): Observable<TechnicalDocument>;
 
   review(
     decision: ReviewDecision
   ): Observable<TechnicalDocument>;
+
+  getStatistics(): Observable<DocumentStatistics>;
+
+  getHistory(
+    id: string
+  ): Observable<AuditEvent[]>;
+
+  getFile(
+    id: string,
+    version?: number,
+    download?: boolean
+  ): Observable<Blob>;
 }
 
 export const DOCUMENT_REPOSITORY =

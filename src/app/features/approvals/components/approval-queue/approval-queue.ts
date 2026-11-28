@@ -1,23 +1,43 @@
-import { Component, computed, input, output } from '@angular/core';
-import { TechnicalDocument } from '../../../../core/models/document.model';
-import { Icon } from '../../../../shared/components/icon/icon';
-import { ApprovalCard } from '../approval-card/approval-card';
+import {
+  Component,
+  computed,
+  input,
+  output
+} from '@angular/core';
+
+import {
+  TechnicalDocument
+} from '../../../../core/models/document.model';
+
+import {
+  ApprovalCard
+} from '../approval-card/approval-card';
+
+import {
+  Icon
+} from '../../../../shared/components/icon/icon';
 
 @Component({
-  imports: [Icon, ApprovalCard],
   selector: 'app-approval-queue',
-  styleUrl: './approval-queue.css',
-  templateUrl: './approval-queue.html',
+  standalone: true,
+  imports: [ApprovalCard, Icon],
+  templateUrl: './approval-queue.html'
 })
 export class ApprovalQueue {
-  readonly documents = input.required<TechnicalDocument[]>();
-  readonly selectedId = input<string | null>(null);
+
+  readonly documents =
+    input.required<TechnicalDocument[]>();
+
+  readonly selectedId =
+    input<string | null>(null);
 
   readonly selectedDocument = output<string>();
 
-  readonly criticalCount = computed(() =>
-    this.documents().filter(
-      document => document.priority === 'Critical'
-    ).length
+  readonly pendingCount = computed(
+    () => this.documents().length
   );
+
+  select(documentId: string): void {
+    this.selectedDocument.emit(documentId);
+  }
 }

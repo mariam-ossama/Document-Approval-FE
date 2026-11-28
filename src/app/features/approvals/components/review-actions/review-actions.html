@@ -69,28 +69,21 @@
   <div class="mt-space-lg grid grid-cols-1 sm:grid-cols-2 gap-3">
 
     <button
-      type="button"
-      class="btn-danger"
-      [disabled]="busy()"
-      (click)="submit('Rejected')">
+  type="button"
+  class="btn-primary"
+  [disabled]="busy()"
+  (click)="submit('Approved')"
+>
+  Approve Document
+</button>
 
-      <app-icon name="assignment_return" />
-      Reject Document
-    </button>
-
-    <button
-      type="button"
-      class="btn-primary"
-      [disabled]="busy()"
-      (click)="submit('Approved')">
-
-      @if (busy()) {
-        <app-icon name="progress_activity" class="animate-spin" />
-        Processing...
-      } @else {
-        <app-icon name="verified" />
-        Approve &amp; Sign Off
-      }
-    </button>
+<button
+  type="button"
+  class="btn-danger"
+  [disabled]="busy()"
+  (click)="submit('Rejected')"
+>
+  Reject Document
+</button>
   </div>
 </section>

@@ -1,4 +1,3 @@
-
 export type UserRole = 'Engineer' | 'Manager';
 
 export type Department =
@@ -6,6 +5,13 @@ export type Department =
   | 'Production'
   | 'Drilling'
   | 'Management';
+
+export const DEPARTMENTS: Department[] = [
+  'Exploration',
+  'Production',
+  'Drilling',
+  'Management'
+];
 
 export interface User {
   id: string;
@@ -23,9 +29,9 @@ export interface LoginRequest {
   rememberMe: boolean;
 }
 
-export interface DemoUser extends User {
-  password: string;
-  sampleAsset: string;
-  sampleDescription: string;
-  icon: string;
+export interface LoginResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresAt: string;
+  user: User;
 }

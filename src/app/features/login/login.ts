@@ -1,10 +1,10 @@
+import { User } from './../../core/models/user.model';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { Router } from '@angular/router';
-import { DEMO_USERS } from '../../core/data/users.data';
-import { DemoUser } from '../../core/models/user.model';
 import { Icon } from '../../shared/components/icon/icon';
+import { getApiErrorMessage } from '../../core/utils/api-error.utils';
 
 @Component({
   imports: [Icon, ReactiveFormsModule],
@@ -17,66 +17,53 @@ export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly users = DEMO_USERS;
+  readonly selectedProfile = signal<User | null>(null);
+ readonly showPassword = signal(false);
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
 
-  readonly selectedProfile = signal<DemoUser | null>(null);
-  readonly showPassword = signal(false);
-  readonly error = signal('');
-
-  readonly loginForm = this.fb.nonNullable.group({
+  readonly form = this.fb.nonNullable.group({
     username: ['', Validators.required],
     password: ['', Validators.required],
     rememberMe: [false]
   });
 
-  selectProfile(user: DemoUser): void {
-    this.selectedProfile.set(user);
 
-    this.loginForm.patchValue({
-      username: user.username,
-      password: user.password
-    });
-
-    this.error.set('');
-  }
-
-  clearProfile(): void {
-    this.selectedProfile.set(null);
-
-    this.loginForm.reset({
-      username: '',
-      password: '',
-      rememberMe: false
-    });
-
-    this.error.set('');
-  }
 
   togglePassword(): void {
     this.showPassword.update(value => !value);
   }
 
-  submit(): void {
-    this.error.set('');
-
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
+  async submit(): Promise<void> {
+    if (this.form.invalid || this.busy()) {
+      this.form.markAllAsTouched();
       return;
     }
 
-    const success = this.auth.login(
-      this.loginForm.getRawValue()
-    );
+    this.busy.set(true);
+    this.error.set(null);
 
-    if (!success) {
-      this.error.set('Invalid username or password.',);
-      return;
+    try {
+      const values = this.form.getRawValue();
+
+      await this.auth.login({
+        username: values.username.trim(),
+        password: values.password,
+        rememberMe: values.rememberMe
+      });
+
+      await this.router.navigateByUrl(
+        '/documents-dashboard'
+      );
+    } catch (error) {
+      this.error.set(
+        getApiErrorMessage(
+          error,
+          'Unable to sign in.'
+        )
+      );
+    } finally {
+      this.busy.set(false);
     }
-
-    const destination = this.auth.isManager()
-      ? '/pending-approvals'
-      : '/documents-dashboard';
-
-    void this.router.navigateByUrl(destination);
   }
 }

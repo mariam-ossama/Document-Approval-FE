@@ -73,35 +73,29 @@
                 md:grid-cols-4 gap-gutter">
 
       <app-kpi-card
-        label="Total Submissions"
-        icon="folder_special"
-        [value]="statistics().total"
-        [description]="auth.isManager()
-          ? 'All departments'
-          : 'Authored by you'"
-        [progress]="statistics().total ? 100 : 0" />
+  label="Total Submissions"
+  [value]="statistics().total"
+  icon="description"
+/>
 
-      <app-kpi-card
-        label="Pending Approval"
-        icon="hourglass_top"
-        [value]="statistics().pending"
-        description="Gate 2 &amp; Gate 3"
-        [progress]="percentage(statistics().pending)" />
+<app-kpi-card
+  label="Pending Approval"
+  [value]="statistics().pending"
+  icon="pending_actions"
+/>
 
-      <app-kpi-card
-        label="Approved"
-        icon="verified"
-        [value]="statistics().approved"
-        description="Signed off by Mona"
-        [progress]="percentage(statistics().approved)" />
+<app-kpi-card
+  label="Approved"
+  [value]="statistics().approved"
+  icon="verified"
+/>
 
-      <app-kpi-card
-        label="Rejected"
-        icon="warning"
-        [value]="statistics().rejected"
-        description="Correction required"
-        [danger]="true"
-        [progress]="percentage(statistics().rejected)" />
+<app-kpi-card
+  label="Rejected"
+  [value]="statistics().rejected"
+  icon="assignment_late"
+  [danger]="true"
+/>
     </div>
   </section>
 
@@ -113,7 +107,33 @@
         (revise)="openDetails($event)" />
     }
   }
+@if (store.loading()) {
+  <div class="panel p-8 text-center">
+    Loading documents...
+  </div>
+} @else if (store.error()) {
+  <div class="panel p-6">
+    <p class="text-error">
+      {{ store.error() }}
+    </p>
 
+    <button
+      type="button"
+      class="btn-secondary mt-4"
+      (click)="refresh()"
+    >
+      Try Again
+    </button>
+  </div>
+} @else {
+  <app-document-table
+    [documents]="filteredDocuments()"
+    [canEdit]="auth.isEngineer()"
+    (viewDocument)="openDetails($event)"
+    (reviseDocument)="openRevision($event)"
+    (downloadDocument)="download($event)"
+  />
+}
   <!-- Document table -->
   <section class="panel p-space-lg flex flex-col gap-space-md">
 
@@ -221,12 +241,12 @@
         of {{ store.myDocuments().length }} submissions
       </span>
 
-      <button
+      <!-- <button
         type="button"
         class="text-secondary hover:underline"
         (click)="clearFilters()">
         Clear Filters
-      </button>
+      </button> -->
     </div>
   </section>
 </div>

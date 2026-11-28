@@ -86,26 +86,7 @@
           Demo Role:
         </span>
 
-        @for (user of users; track user.id) {
-
-          <button
-            type="button"
-            class="flex items-center gap-1 px-space-sm
-                   py-space-xs rounded text-label-sm transition-colors"
-            [class.bg-on-tertiary-container]="auth.currentUser()?.id === user.id"
-            [class.text-on-primary-container]="auth.currentUser()?.id !== user.id"
-            (click)="switchRole(user.username)">
-
-            @if (auth.currentUser()?.id === user.id) {
-              <span class="w-2 h-2 rounded-full bg-white animate-pulse">
-              </span>
-            }
-
-            <span class="capitalize">
-              {{ user.username }} ({{ user.department }})
-            </span>
-          </button>
-        }
+       
       </div>
 
       <!-- Language preference -->
@@ -166,28 +147,17 @@
                         text-on-surface-variant mb-2">
                 Switch Demo Role
               </p>
-
-              @for (user of users; track user.id) {
-                <button
-                  type="button"
-                  class="block w-full text-left rounded p-2
-                         hover:bg-surface-container-low text-body-sm"
-                  (click)="switchRole(user.username)">
-                  {{ user.fullName }}
-                </button>
-              }
             </div>
 
             <button
-              type="button"
-              class="flex items-center gap-2 w-full
-                     rounded p-2 text-error
-                     hover:bg-error-container"
-              (click)="logout()">
+  type="button"
+  (click)="logout()"
+  class="btn-secondary"
+>
+  <app-icon name="logout" />
 
-              <app-icon name="logout" [size]="18" />
-              Sign Out
-            </button>
+  Sign Out
+</button>
           </div>
         }
       </div>

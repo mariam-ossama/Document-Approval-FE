@@ -1,19 +1,30 @@
 
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpParams
+} from '@angular/common/http';
+
+import { Observable } from 'rxjs';
 
 import { environment } from '../../../environmemts/environment';
+
+import {
+  AuditEvent,
+  DocumentFilters,
+  DocumentRevision,
+  DocumentStatistics,
+  DocumentSubmission,
+  ReviewDecision,
+  TechnicalDocument
+} from '../models/document.model';
 
 import { DocumentRepository } from './document.repository';
 
 import {
-  TechnicalDocument,
-  DocumentSubmission,
-  DocumentRevision,
-  ReviewDecision
-} from '../models/document.model';
-
-import { User } from '../models/user.model';
+  DOCUMENT_STATUS_API_MAP,
+  DOCUMENT_TYPE_API_MAP
+} from '../utils/document-enum.utils';
 
 @Injectable()
 export class HttpDocumentRepository
@@ -24,59 +35,142 @@ export class HttpDocumentRepository
   private readonly endpoint =
     `${environment.apiBaseUrl}/documents`;
 
-  getAll() {
+  getAll(
+    filters?: DocumentFilters
+  ): Observable<TechnicalDocument[]> {
+    let params = new HttpParams();
+
+    if (filters?.search?.trim()) {
+      params = params.set(
+        'search',
+        filters.search.trim()
+      );
+    }
+
+    if (filters?.status) {
+      params = params.set(
+        'status',
+        DOCUMENT_STATUS_API_MAP[filters.status]
+      );
+    }
+
+    if (filters?.department) {
+      params = params.set(
+        'department',
+        filters.department
+      );
+    }
+
     return this.http.get<TechnicalDocument[]>(
-      this.endpoint
+      this.endpoint,
+      { params }
     );
   }
 
-  
-submit(submission: DocumentSubmission, user: User) {
+  getById(
+    id: string
+  ): Observable<TechnicalDocument> {
+    return this.http.get<TechnicalDocument>(
+      `${this.endpoint}/${id}`
+    );
+  }
 
-  const formData = new FormData();
-
-  formData.append('title', submission.title);
-  formData.append('description', submission.description);
-  formData.append('wellId', submission.wellId);
-  formData.append('department', submission.department);
-  formData.append('type', submission.type);
-  formData.append('priority', submission.priority);
-
-  formData.append(
-    'file',
-    submission.file,
-    submission.file.name
-  );
-
-  return this.http.post<TechnicalDocument>(
-    this.endpoint,
-    formData
-  );
-}
-
-  revise(revision: DocumentRevision, user: User) {
+  submit(
+    submission: DocumentSubmission
+  ): Observable<TechnicalDocument> {
     const formData = new FormData();
 
-    formData.append('notes', revision.notes);
-
+    formData.append('Title', submission.title);
     formData.append(
-      'file',
+      'Description',
+      submission.description
+    );
+    formData.append(
+      'Department',
+      submission.department
+    );
+    formData.append(
+      'Type',
+      DOCUMENT_TYPE_API_MAP[submission.type]
+    );
+    formData.append(
+      'File',
+      submission.file,
+      submission.file.name
+    );
+
+    return this.http.post<TechnicalDocument>(
+      this.endpoint,
+      formData
+    );
+  }
+
+  revise(
+    revision: DocumentRevision
+  ): Observable<TechnicalDocument> {
+    const formData = new FormData();
+
+    formData.append('Notes', revision.notes);
+    formData.append(
+      'File',
       revision.file,
       revision.file.name
     );
 
     return this.http.post<TechnicalDocument>(
-      `${this.endpoint}/${encodeURIComponent(revision.documentId)}/revisions`,
+      `${this.endpoint}/${revision.documentId}/resubmit`,
       formData
     );
   }
 
-  review(decision: ReviewDecision) {
-    return this.http.post<TechnicalDocument>(
-      `${this.endpoint}/${encodeURIComponent(decision.documentId)}/decision`,
+  review(
+    review: ReviewDecision
+  ): Observable<TechnicalDocument> {
+    return this.http.patch<TechnicalDocument>(
+      `${this.endpoint}/${review.documentId}/review`,
       {
-        decision: decision.decision,
-        remarks: decision.remarks
+        decision: review.decision,
+        remarks: review.remarks
+      }
+    );
+  }
+
+  getStatistics(): Observable<DocumentStatistics> {
+    return this.http.get<DocumentStatistics>(
+      `${this.endpoint}/statistics`
+    );
+  }
+
+  getHistory(
+    id: string
+  ): Observable<AuditEvent[]> {
+    return this.http.get<AuditEvent[]>(
+      `${this.endpoint}/${id}/history`
+    );
+  }
+
+  getFile(
+    id: string,
+    version?: number,
+    download = false
+  ): Observable<Blob> {
+    let params = new HttpParams().set(
+      'download',
+      download.toString()
+    );
+
+    if (version !== undefined) {
+      params = params.set(
+        'version',
+        version.toString()
+      );
+    }
+
+    return this.http.get(
+      `${this.endpoint}/${id}/file`,
+      {
+        params,
+        responseType: 'blob'
       }
     );
   }

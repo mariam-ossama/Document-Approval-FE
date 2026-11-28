@@ -132,9 +132,31 @@
       <div class="xl:col-span-5">
 
         <app-approval-queue
-          [documents]="filteredDocuments()"
-          [selectedId]="selectedDocument()?.id ?? null"
-          (selectedDocument)="selectDocument($event)" />
+  [documents]="filteredDocuments()"
+  [selectedId]="selectedDocument()?.id ?? null"
+  (selectedDocument)="selectedId.set($event)"
+/>
+
+@if (selectedDocument(); as document) {
+
+  <app-document-viewer
+    [document]="document"
+  />
+
+  @for (item of [document]; track item.id) {
+    <app-review-actions
+      [busy]="busy()"
+      (submitted)="review($event)"
+    />
+  }
+
+} @else {
+
+  <div class="panel p-8 text-center">
+    No pending documents found.
+  </div>
+
+}
       </div>
 
       <!-- Right: selected document -->
@@ -159,7 +181,7 @@
 
                 <p class="font-mono-tabular text-body-xs
                           text-on-surface-variant mt-1">
-                  {{ document.id }} · {{ document.wellId }}
+                  {{ document.id }}
                 </p>
               </div>
 

@@ -1,56 +1,70 @@
 
-<div class="flex flex-col gap-space-md">
+<section class="panel overflow-hidden">
 
-  <div class="flex flex-wrap items-center
-              justify-between gap-2 px-space-xs">
+  <!-- Queue header -->
 
-    <div class="flex items-center gap-space-xs">
+  <div
+    class="flex items-center justify-between
+           border-b border-outline-variant p-4"
+  >
 
-      <span class="w-2.5 h-2.5 rounded-full bg-error">
-      </span>
+    <div>
 
-      <h2 class="font-headline-sm text-headline-sm">
-        Verification Backlog
+      <h2 class="font-headline-sm text-on-surface">
+        Approval Queue
       </h2>
 
-      <span class="font-mono-tabular text-[11px]
-                   text-on-surface-variant
-                   bg-surface-container-high px-1.5 py-0.5 rounded">
-        {{ criticalCount() }} Critical
-      </span>
+      <p class="mt-1 font-body-xs text-secondary">
+        Documents awaiting review
+      </p>
+
     </div>
 
-    <span class="text-label-sm text-on-surface-variant">
-      Sorted by SLA Urgency
+    <span
+      class="rounded-full bg-surface-container-high
+             px-3 py-1 font-label-md text-secondary"
+    >
+      {{ pendingCount() }}
     </span>
+
   </div>
 
-  <div class="flex flex-col gap-space-sm">
+  <!-- Documents -->
+
+  <div class="max-h-[750px] space-y-3 overflow-y-auto p-3">
 
     @for (document of documents(); track document.id) {
 
       <app-approval-card
         [document]="document"
         [selected]="selectedId() === document.id"
-        (selectedDocument)="selectedDocument.emit($event)" />
+        (selectedDocument)="select($event)"
+      />
 
     } @empty {
 
-      <div class="panel p-space-xl text-center">
+      <div
+        class="flex flex-col items-center
+               justify-center gap-3 p-8 text-center"
+      >
 
         <app-icon
           name="task_alt"
-          [size]="42"
-          class="text-secondary" />
+          [size]="40"
+        />
 
-        <h3 class="mt-3 text-headline-sm">
-          No Pending Documents
-        </h3>
-
-        <p class="mt-1 text-body-xs text-on-surface-variant">
-          The selected verification queue is clear.
+        <p class="font-label-md text-on-surface">
+          No pending documents
         </p>
+
+        <p class="font-body-sm text-secondary">
+          All matching documents have been reviewed.
+        </p>
+
       </div>
+
     }
+
   </div>
-</div>
+
+</section>
