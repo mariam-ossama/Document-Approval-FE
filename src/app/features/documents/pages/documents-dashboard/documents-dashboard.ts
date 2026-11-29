@@ -15,11 +15,12 @@ import {DocumentFileService} from '../../../../core/services/document-file.servi
 
 import {getApiErrorMessage} from '../../../../core/utils/api-error.utils';
 import { Department } from '../../../../core/models/user.model';
+import { RouterLink } from '@angular/router';
 
 type StatusFilter = 'All' | DocumentStatus;
 
 @Component({
-  imports: [Icon, KpiCard, RevisionAlert, DocumentTable, FeedbackDrawer, SubmissionModal,FormsModule],
+  imports: [Icon, KpiCard, RevisionAlert, DocumentTable, FeedbackDrawer, SubmissionModal,FormsModule, RouterLink],
   selector: 'app-documents-dashboard',
   styleUrl: './documents-dashboard.css',
   templateUrl: './documents-dashboard.html',
