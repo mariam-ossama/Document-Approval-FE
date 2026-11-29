@@ -45,13 +45,12 @@
   </div>
 
   <div
-    class="relative min-h-[500px]
-           bg-surface-container-low"
+    class="relative min-h-80 bg-surface-container-low"
   >
     @if (loading()) {
 
       <div
-        class="flex min-h-[500px]
+        class="flex min-h-80
                items-center justify-center"
       >
         Loading document preview...
@@ -66,24 +65,26 @@
     } @else if (isPdf() && pdfUrl()) {
 
       <iframe
-        [src]="pdfUrl()"
-        class="h-[650px] w-full border-0"
-        title="PDF document preview"
-      ></iframe>
+  [src]="pdfUrl()"
+  class="h-[45vh] min-h-80 max-h-137.5
+         w-full border-0"
+  title="PDF document preview"
+></iframe>
 
     } @else if (previewUrl()) {
 
       <div
-        class="flex min-h-[500px]
-               items-center justify-center overflow-auto p-4"
-      >
-        <img
-          [src]="previewUrl()"
-          [alt]="document().title"
-          [style.width.%]="zoom()"
-          class="max-w-none object-contain"
-        />
-      </div>
+  class="flex min-h-80 max-h-137.5
+         items-start justify-center
+         overflow-auto p-4"
+>
+  <img
+    [src]="previewUrl()"
+    [alt]="document().title"
+    [style.width.%]="zoom()"
+    class="max-w-none object-contain"
+  />
+</div>
 
     }
 

@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   computed,
@@ -5,175 +6,272 @@ import {
   signal
 } from '@angular/core';
 
-import { HttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse
+} from '@angular/common/http';
+
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  User,
   LoginRequest,
-  LoginResponse,
-  User
+  LoginResponse
 } from '../models/user.model';
 
-import { environment } from '../../../environmemts/environment';
+import { CookieService } from './cookie.service';
+
+import {
+  getTokenExpiration,
+  isTokenExpired
+} from '../utils/jwt.utlis';
+
+import {
+  environment
+} from '../../../environmemts/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly cookies = inject(CookieService);
 
-  private readonly endpoint = `${environment.apiBaseUrl}/auth`;
-  private readonly storageKey = 'geoenergy.session';
+  private readonly apiUrl =
+    `${environment.apiBaseUrl.replace(/\/$/, '')}/auth`;
 
-  private readonly session = signal<LoginResponse | null>(null);
+  private readonly tokenKey =
+    'geoenergy_access_token';
 
-  private expirationTimer?: ReturnType<typeof setTimeout>;
+  private readonly userState =
+    signal<User | null>(null);
 
-  readonly currentUser = computed(
-    () => this.session()?.user ?? null
+  private readonly tokenState =
+    signal<string | null>(null);
+
+  private expirationTimer:
+    ReturnType<typeof setTimeout> | undefined;
+
+  private restorePromise:
+    Promise<void> | null = null;
+
+  readonly currentUser =
+    this.userState.asReadonly();
+
+  readonly accessToken =
+    this.tokenState.asReadonly();
+
+  readonly initialized = signal(false);
+
+  readonly isAuthenticated = computed(() =>
+    this.currentUser() !== null &&
+    this.accessToken() !== null
   );
 
-  readonly accessToken = computed(
-    () => this.session()?.accessToken ?? null
+  readonly isManager = computed(() =>
+    this.currentUser()?.role === 'Manager'
   );
 
-  readonly isAuthenticated = computed(
-    () => this.session() !== null
+  readonly isEngineer = computed(() =>
+    this.currentUser()?.role === 'Engineer'
   );
 
-  readonly isManager = computed(
-    () => this.currentUser()?.role === 'Manager'
+  readonly homeRoute = computed(() =>
+    this.isManager()
+      ? '/pending-approvals'
+      : '/documents-dashboard'
   );
 
-  readonly isEngineer = computed(
-    () => this.currentUser()?.role === 'Engineer'
-  );
+  async login(request: LoginRequest): Promise<void> {
 
-  readonly initializing = signal(true);
-
-  async login(request: LoginRequest): Promise<User> {
     const response = await firstValueFrom(
       this.http.post<LoginResponse>(
-        `${this.endpoint}/login`,
+        `${this.apiUrl}/login`,
         request
       )
     );
 
-    this.clearStorage();
+    const token = response.accessToken;
 
-    const storage = request.rememberMe
-      ? localStorage
-      : sessionStorage;
+    if (!token || isTokenExpired(token)) {
+      throw new Error(
+        'The server returned an invalid or expired token.'
+      );
+    }
 
-    storage.setItem(
-      this.storageKey,
-      JSON.stringify(response)
+    const expiration = getTokenExpiration(token);
+
+    if (!expiration) {
+      throw new Error(
+        'Unable to determine token expiration.'
+      );
+    }
+
+    this.cookies.set(
+      this.tokenKey,
+      token,
+      request.rememberMe
+        ? expiration
+        : undefined
     );
 
-    this.session.set(response);
-    this.scheduleExpiration(response.expiresAt);
+    this.tokenState.set(token);
+    this.userState.set(response.user);
 
-    return response.user;
+    this.scheduleExpiration(token);
+    this.initialized.set(true);
   }
 
-  async restoreSession(): Promise<void> {
+  restoreSession(): Promise<void> {
+
+    if (this.initialized()) {
+      return Promise.resolve();
+    }
+
+    if (!this.restorePromise) {
+
+      this.restorePromise =
+        this.restoreSessionInternal()
+          .finally(() => {
+            this.restorePromise = null;
+          });
+    }
+
+    return this.restorePromise;
+  }
+
+  private async restoreSessionInternal(): Promise<void> {
+
+    const token = this.cookies.get(this.tokenKey);
+
     try {
-      const storage = localStorage.getItem(this.storageKey)
-        ? localStorage
-        : sessionStorage;
 
-      const rawSession = storage.getItem(this.storageKey);
-
-      if (!rawSession) {
-        return;
-      }
-
-      const savedSession =
-        JSON.parse(rawSession) as LoginResponse;
-
-      const expiration = Date.parse(savedSession.expiresAt);
-
-      if (
-        !savedSession.accessToken ||
-        !Number.isFinite(expiration) ||
-        expiration <= Date.now()
-      ) {
+      if (!token || isTokenExpired(token)) {
         this.clearSession();
         return;
       }
 
-      this.session.set(savedSession);
+      // Set token before calling /me so that the
+      // interceptor can attach the Authorization header.
+
+      this.tokenState.set(token);
 
       const user = await firstValueFrom(
-        this.http.get<User>(`${this.endpoint}/me`)
+        this.http.get<User>(
+          `${this.apiUrl}/me`
+        )
       );
 
-      // Do not restore a session that was cleared
-      // while the HTTP request was running.
-      if (
-        this.accessToken() !== savedSession.accessToken
-      ) {
+      // Ignore responses belonging to a cleared session.
+
+      if (this.accessToken() !== token) {
         return;
       }
 
-      const updatedSession = {
-        ...savedSession,
-        user
-      };
+      if (isTokenExpired(token)) {
+        this.clearSession();
+        return;
+      }
 
-      this.session.set(updatedSession);
+      this.userState.set(user);
+      this.scheduleExpiration(token);
 
-      storage.setItem(
-        this.storageKey,
-        JSON.stringify(updatedSession)
-      );
+    } catch (error) {
 
-      this.scheduleExpiration(updatedSession.expiresAt);
-    } catch {
-      this.clearSession();
+      if (this.accessToken() === token) {
+
+        if (
+          error instanceof HttpErrorResponse &&
+          (error.status === 401 || error.status === 403)
+        ) {
+          this.clearSession();
+        } else {
+          // Do not delete a potentially valid cookie
+          // because the backend is temporarily unavailable.
+
+          this.tokenState.set(null);
+          this.userState.set(null);
+        }
+      }
+
     } finally {
-      this.initializing.set(false);
+      this.initialized.set(true);
     }
+  }
+
+  getValidToken(): string | null {
+
+    const token = this.accessToken();
+
+    if (!token) {
+      return null;
+    }
+
+    if (isTokenExpired(token)) {
+      this.logout();
+      return null;
+    }
+
+    return token;
   }
 
   logout(): void {
+
     this.clearSession();
 
-    void this.router.navigateByUrl('/login');
+    void this.router.navigateByUrl(
+      '/login',
+      { replaceUrl: true }
+    );
   }
 
   private clearSession(): void {
-    if (this.expirationTimer) {
+
+    this.cookies.delete(this.tokenKey);
+
+    this.tokenState.set(null);
+    this.userState.set(null);
+
+    if (this.expirationTimer !== undefined) {
       clearTimeout(this.expirationTimer);
       this.expirationTimer = undefined;
     }
-
-    this.session.set(null);
-    this.clearStorage();
   }
 
-  private clearStorage(): void {
-    localStorage.removeItem(this.storageKey);
-    sessionStorage.removeItem(this.storageKey);
-  }
+  private scheduleExpiration(token: string): void {
 
-  private scheduleExpiration(expiresAt: string): void {
-    if (this.expirationTimer) {
+    if (this.expirationTimer !== undefined) {
       clearTimeout(this.expirationTimer);
     }
 
-    const delay = Date.parse(expiresAt) - Date.now();
+    const expiration = getTokenExpiration(token);
 
-    if (!Number.isFinite(delay) || delay <= 0) {
+    if (!expiration) {
+      return;
+    }
+
+    const remaining =
+      expiration.getTime() - Date.now();
+
+    if (remaining <= 0) {
       this.logout();
       return;
     }
 
-    this.expirationTimer = setTimeout(
-      () => this.logout(),
-      Math.min(delay, 2_147_483_647)
-    );
+    this.expirationTimer = setTimeout(() => {
+
+      if (this.accessToken() === token) {
+
+        if (isTokenExpired(token)) {
+          this.logout();
+        } else {
+          this.scheduleExpiration(token);
+        }
+      }
+
+    }, Math.min(remaining, 2147483647));
   }
 }

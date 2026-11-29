@@ -33,56 +33,53 @@
     <nav class="flex flex-col gap-space-xs">
 
       <a
-        routerLink="/documents-dashboard"
-        routerLinkActive="bg-surface-container-high font-bold"
-        class="flex items-center gap-space-sm px-space-sm
-               py-space-xs rounded text-label-md
-               hover:bg-surface-container transition-colors cursor-pointer"
-        (click)="closed.emit()">
+  routerLink="/documents-dashboard"
+  routerLinkActive="bg-surface-container-high"
+  class="flex items-center gap-3 rounded-lg px-3 py-3"
+>
+  <app-icon name="folder_open" />
 
-        <app-icon name="description" [size]="18" />
-        All Submissions
-      </a>
+  <span>
+    {{ auth.isManager()
+      ? 'All Submissions'
+      : 'My Documents' }}
+  </span>
+</a>
 
-      @if (auth.isManager()) {
-        <a
-          routerLink="/pending-approvals"
-          routerLinkActive="bg-surface-container-high font-bold"
-          class="flex items-center gap-space-sm px-space-sm
-                 py-space-xs rounded text-label-md
-                 hover:bg-surface-container transition-colors cursor-pointer"
-          (click)="closed.emit()">
+@if (auth.isManager()) {
 
-          <app-icon name="pending_actions" [size]="18" />
-          Pending Reviews
-        </a>
-      }
+  <a
+    routerLink="/pending-approvals"
+    routerLinkActive="bg-surface-container-high"
+    class="flex items-center gap-3 rounded-lg px-3 py-3"
+  >
+    <app-icon name="pending_actions" />
+    <span>Pending Approvals</span>
+  </a>
 
-      @if (!auth.isManager()) {
-        <a
-          routerLink="/submit-document"
-          routerLinkActive="bg-surface-container-high font-bold"
-          class="flex items-center gap-space-sm px-space-sm
-                 py-space-xs rounded text-label-md
-                 hover:bg-surface-container transition-colors cursor-pointer"
-          (click)="closed.emit()">
+}
 
-          <app-icon name="upload_file" [size]="18" />
-          Upload New CAD/PDF
-        </a>
-      }
+@if (auth.isEngineer()) {
 
-      <a
-        routerLink="/audit-and-history"
-        routerLinkActive="bg-surface-container-high font-bold"
-        class="flex items-center gap-space-sm px-space-sm
-               py-space-xs rounded text-label-md
-               hover:bg-surface-container transition-colors cursor-pointer"
-        (click)="closed.emit()">
+  <a
+    routerLink="/submit-document"
+    routerLinkActive="bg-surface-container-high"
+    class="flex items-center gap-3 rounded-lg px-3 py-3"
+  >
+    <app-icon name="upload_file" />
+    <span>New Submission</span>
+  </a>
 
-        <app-icon name="verified" [size]="18" />
-        Compliance &amp; History
-      </a>
+}
+
+<a
+  routerLink="/audit-and-history"
+  routerLinkActive="bg-surface-container-high"
+  class="flex items-center gap-3 rounded-lg px-3 py-3"
+>
+  <app-icon name="history" />
+  <span>Audit & History</span>
+</a>
     </nav>
   </div>
 

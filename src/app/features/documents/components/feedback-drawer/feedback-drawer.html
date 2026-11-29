@@ -1,5 +1,5 @@
 
-<div class="fixed inset-0 z-[60]">
+<div class="fixed inset-0 z-60">
 
   <button
     type="button"
@@ -13,7 +13,7 @@
     aria-modal="true"
     aria-labelledby="drawer-title"
     class="drawer absolute right-0 top-0 bottom-0
-           w-full max-w-[520px] bg-surface
+           w-full max-w-130 bg-surface
            shadow-2xl flex flex-col">
 
     <!-- Drawer header -->
@@ -148,8 +148,8 @@
         </h3>
 
         <app-timeline [events]="document().history" />
-        <app-document-viewer [document]="document()"/>
       </section>
+      <app-document-viewer [document]="document()"/>
     </div>
 
     <footer class="bg-surface-container-lowest p-space-md

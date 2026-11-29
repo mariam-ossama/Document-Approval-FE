@@ -1,5 +1,5 @@
 
-<div class="fixed inset-0 z-[70] flex items-center
+<div class="fixed inset-0 z-70 flex items-center
             justify-center p-4">
 
   <button
@@ -17,10 +17,12 @@
            max-h-[90vh] overflow-y-auto
            rounded-xl bg-surface-container-lowest shadow-2xl">
 
-    <header class="sticky top-0 z-10 bg-primary-container
-                   text-on-primary px-space-lg py-space-md
-                   flex items-start justify-between">
-
+<header
+  class="sticky top-0 z-10
+         bg-primary-container text-on-primary
+         px-5 py-4 sm:px-8 sm:py-5
+         flex items-start justify-between gap-4"
+>
       <div>
         <p class="text-label-sm text-on-primary-container uppercase">
           Technical Verification Pipeline
@@ -45,10 +47,10 @@
       </button>
     </header>
 
-    <form
+   <form
   [formGroup]="form"
   (ngSubmit)="submit()"
-  class="space-y-4"
+  class="flex flex-col gap-5 p-5 sm:p-8"
 >
   @if (!revision()) {
 
@@ -163,7 +165,9 @@
     </div>
   }
 
-  <div class="flex justify-end gap-3">
+  <div class="flex flex-col-reverse sm:flex-row
+         sm:justify-end gap-3
+         border-t border-outline-variant pt-5 mt-2">
 
     <button
       type="button"

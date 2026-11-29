@@ -1,283 +1,316 @@
 
-<div class="flex flex-col w-full gap-space-lg">
+<div class="flex w-full flex-col gap-6">
 
-  <!-- Management KPI strip -->
-  <section class="grid grid-cols-1 sm:grid-cols-2
-                  xl:grid-cols-4 gap-space-md">
+  <!-- Manager identity -->
 
-    <app-kpi-card
-      label="Gatekeeper Queue"
-      icon="pending_actions"
-      [value]="store.pendingDocuments().length"
-      description="Requires management sign-off"
-      [showProgress]="false" />
+  <section
+    class="rounded-xl bg-primary-container
+           p-6 text-on-primary shadow-md"
+  >
 
-    <app-kpi-card
-      label="Cleared (Month)"
-      icon="task_alt"
-      [value]="approvedThisMonth()"
-      description="Approved this calendar month"
-      [showProgress]="false" />
+    <div
+      class="flex flex-col gap-4
+             sm:flex-row sm:items-center
+             sm:justify-between"
+    >
 
-    <app-kpi-card
-  label="Rejected Documents"
-  icon="cancel"
-  [value]="rejectedCount()"
-  description="Returned for corrections"
-  [showProgress]="false" />
+      <div>
 
-    <app-kpi-card
-      label="Turnaround Latency"
-      icon="speed"
-      [value]="averageTurnaround()"
-      description="Average turnaround in days"
-      [showProgress]="false" />
+        <p
+          class="text-label-sm uppercase
+                 tracking-wider
+                 text-on-primary-container"
+        >
+          Management Console
+        </p>
+
+        <h1
+          class="mt-2 font-headline-lg
+                 text-headline-lg"
+        >
+          Pending Approvals
+        </h1>
+
+        <p
+          class="mt-2 text-body-sm
+                 text-on-primary-container"
+        >
+          {{ auth.currentUser()?.fullName }}
+          · {{ auth.currentUser()?.jobTitle }}
+        </p>
+
+      </div>
+
+      <a
+        routerLink="/documents-dashboard"
+        class="btn-secondary"
+      >
+        <app-icon name="folder_open" />
+        All Documents
+      </a>
+
+    </div>
+
   </section>
 
-  <!-- Department and search toolbar -->
-  <section class="panel p-space-md flex flex-col
-                  lg:flex-row items-stretch lg:items-center
-                  justify-between gap-space-md">
+  <!-- Statistics -->
 
-    <div class="flex flex-wrap items-center gap-space-xs">
+  <section
+    class="grid grid-cols-2
+           xl:grid-cols-4 gap-4"
+  >
 
-      <span class="text-label-sm uppercase tracking-wider
-                   text-on-surface-variant mr-space-xs">
-        Department:
-      </span>
+    <app-kpi-card
+      label="Total Submissions"
+      [value]="statistics().total"
+      icon="description"
+    />
+
+    <app-kpi-card
+      label="Pending Approval"
+      [value]="statistics().pending"
+      icon="pending_actions"
+    />
+
+    <app-kpi-card
+      label="Approved"
+      [value]="statistics().approved"
+      icon="verified"
+    />
+
+    <app-kpi-card
+      label="Rejected"
+      [value]="statistics().rejected"
+      icon="assignment_late"
+      [danger]="true"
+    />
+
+  </section>
+
+  <!-- Search and department filter -->
+
+  <section
+    class="panel p-4 flex flex-col
+           lg:flex-row lg:items-center gap-4"
+  >
+
+    <div class="relative flex-1">
+
+      <app-icon
+        name="search"
+        [size]="18"
+        class="absolute left-3 top-1/2
+               -translate-y-1/2 text-secondary"
+      />
+
+      <input
+        type="search"
+        class="form-control pl-10"
+        placeholder="Search by document title or engineer..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        [disabled]="busy()"
+      />
+
+    </div>
+
+    <select
+      class="form-control lg:max-w-55"
+      [ngModel]="department()"
+      (ngModelChange)="setDepartment($event)"
+      [disabled]="busy()"
+    >
+
+      <option value="All">
+        All Departments
+      </option>
 
       @for (item of departments; track item) {
 
-        <button
-          type="button"
-          class="px-space-md py-1.5 rounded-lg
-                 text-label-md transition-all"
-          [class.bg-primary-container]="department() === item"
-          [class.text-on-primary]="department() === item"
-          [class.bg-surface-container-low]="department() !== item"
-          [class.text-on-surface-variant]="department() !== item"
-          [disabled]="busy()"
-          (click)="setDepartment(item)">
+        <option [value]="item">
+          {{ item }}
+        </option>
 
-          {{ item === 'All' ? 'All Units' : item }}
-          ({{ departmentCount(item) }})
-        </button>
       }
-    </div>
 
-    <div class="flex items-center gap-space-sm flex-1
-                max-w-md lg:justify-end">
+    </select>
 
-      <div class="relative w-full">
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="store.loading() || busy()"
+      (click)="refresh()"
+    >
+      <app-icon name="refresh" />
+      Refresh
+    </button>
 
-        <app-icon
-          name="search"
-          [size]="18"
-          class="absolute left-3 top-1/2
-                 -translate-y-1/2 text-on-surface-variant" />
-
-        <input
-          type="search"
-          class="form-control pl-10"
-          placeholder="Filter CAD, Well ID, Submitter..."
-          [ngModel]="search()"
-          (ngModelChange)="search.set($event)"
-          [disabled]="busy()">
-      </div>
-
-      <button
-        type="button"
-        class="icon-button bg-surface-container-low"
-        title="Urgent only"
-        [attr.aria-pressed]="urgentOnly()"
-        [class.bg-surface-container-high]="urgentOnly()"
-        [class.text-error]="urgentOnly()"
-        [disabled]="busy()"
-        (click)="urgentOnly.update(value => !value)">
-
-        <app-icon name="filter_list" [size]="20" />
-      </button>
-    </div>
   </section>
+
+  <!-- Manager workspace -->
 
   @if (store.loading()) {
 
-    <section class="panel p-space-xl text-center">
-      <app-icon name="progress_activity"
-                class="animate-spin text-secondary"
-                [size]="32" />
-      <p class="mt-3">Loading verification queue...</p>
-    </section>
+    <div class="panel p-12 text-center">
+
+      <app-icon
+        name="progress_activity"
+        [size]="32"
+        class="animate-spin text-secondary"
+      />
+
+      <p class="mt-3 text-secondary">
+        Loading pending approvals...
+      </p>
+
+    </div>
 
   } @else if (store.error()) {
 
-    <section class="rounded-xl bg-error-container p-4">
-      {{ store.error() }}
+    <div class="panel p-6">
+
+      <p class="text-error">
+        {{ store.error() }}
+      </p>
 
       <button
         type="button"
-        class="btn-secondary ml-3"
-        (click)="store.load()">
+        class="btn-secondary mt-4"
+        (click)="refresh()"
+      >
         Retry
       </button>
-    </section>
+
+    </div>
 
   } @else {
 
-    <!-- Master-detail workspace -->
-    <section class="grid grid-cols-1 xl:grid-cols-12
-                    gap-space-lg items-start">
+    <section
+      class="grid grid-cols-1
+             xl:grid-cols-12 gap-5 items-start"
+    >
 
-      <!-- Left: approval queue -->
-      <div class="xl:col-span-5">
+      <!-- Left: Approval queue -->
+
+      <div class="xl:col-span-4 min-w-0">
 
         <app-approval-queue
-  [documents]="filteredDocuments()"
-  [selectedId]="selectedDocument()?.id ?? null"
-  (selectedDocument)="selectedId.set($event)"
-/>
+          [documents]="filteredDocuments()"
+          [selectedId]="selectedDocument()?.id ?? null"
+          (selectedDocument)="selectDocument($event)"
+        />
 
-@if (selectedDocument(); as document) {
-
-  <app-document-viewer
-    [document]="document"
-  />
-
-  @for (item of [document]; track item.id) {
-    <app-review-actions
-      [busy]="busy()"
-      (submitted)="review($event)"
-    />
-  }
-
-} @else {
-
-  <div class="panel p-8 text-center">
-    No pending documents found.
-  </div>
-
-}
       </div>
 
-      <!-- Right: selected document -->
-      <div class="xl:col-span-7">
+      <!-- Right: Preview and review -->
+
+      <div
+        class="xl:col-span-8 min-w-0
+               flex flex-col gap-4"
+      >
 
         @if (selectedDocument(); as document) {
 
-          <article class="panel p-space-lg space-y-space-md">
+          <!-- Selected document information -->
 
-            <div class="flex flex-wrap items-start
-                        justify-between gap-3">
+          <section class="panel p-5">
+
+            <div
+              class="flex flex-wrap
+                     justify-between gap-3"
+            >
 
               <div>
-                <p class="text-label-sm uppercase
-                          tracking-wider text-secondary">
-                  Technical Verification Workspace
-                </p>
 
-                <h1 class="font-headline-md text-headline-md mt-1">
+                <h2
+                  class="font-headline-md
+                         text-headline-md"
+                >
                   {{ document.title }}
-                </h1>
+                </h2>
 
-                <p class="font-mono-tabular text-body-xs
-                          text-on-surface-variant mt-1">
-                  {{ document.id }}
+                <p class="mt-2 text-secondary">
+                  {{ document.authorName }}
+                  · {{ document.department }}
                 </p>
+
               </div>
 
-              <app-status-badge [status]="document.status" />
+              <span
+                class="rounded-lg
+                       bg-surface-container-high
+                       px-3 py-2 text-label-sm"
+              >
+                {{ document.status }}
+              </span>
+
             </div>
-
-            <!-- Technical metadata -->
-            <div class="grid grid-cols-2 md:grid-cols-4
-                        gap-3 rounded-lg
-                        bg-surface-container-low p-space-md">
-
-              <div>
-                <p class="text-label-sm text-on-surface-variant">
-                  Submitter
-                </p>
-                <p class="text-label-md">{{ document.authorName }}</p>
-              </div>
-
-              <div>
-                <p class="text-label-sm text-on-surface-variant">
-                  Department
-                </p>
-                <p class="text-label-md">{{ document.department }}</p>
-              </div>
-
-              <div>
-                <p class="text-label-sm text-on-surface-variant">
-                  Revision
-                </p>
-                <p class="font-mono-tabular text-label-md">
-                  V{{ document.version }}.0
-                </p>
-              </div>
-
-              <div>
-                <p class="text-label-sm text-on-surface-variant">
-                  Submitted
-                </p>
-                <p class="text-label-md">
-                  {{ document.submittedAt | date:'dd MMM yyyy' }}
-                </p>
-              </div>
-            </div>
-
-            <app-document-viewer [document]="document" />
 
             @if (document.description) {
-              <div class="rounded-lg bg-surface-container-low p-3">
 
-                <h3 class="text-label-md">Technical Description</h3>
+              <p
+                class="mt-4 text-body-sm
+                       text-on-surface-variant"
+              >
+                {{ document.description }}
+              </p>
 
-                <p class="mt-1 text-body-sm text-on-surface-variant">
-                  {{ document.description }}
-                </p>
-              </div>
             }
 
-            <section>
+          </section>
 
-              <h3 class="font-headline-sm text-headline-sm mb-4">
-                Workflow Chronology
-              </h3>
+          <!-- Actual PDF or image -->
 
-              <app-timeline [events]="document.history" />
-            </section>
+          <app-document-viewer
+            [document]="document"
+          />
 
-            <!-- Recreate form whenever selected document changes -->
-            @for (selected of [document]; track selected.id) {
+          <!-- Manager approval and rejection -->
+
+          @if (
+            auth.isManager() &&
+            document.status === 'Pending Approval'
+          ) {
+
+            @for (item of [document]; track item.id) {
 
               <app-review-actions
                 [busy]="busy()"
-                (submitted)="review($event)" />
+                (submitted)="review($event)"
+              />
+
             }
-          </article>
+
+          }
 
         } @else {
 
-          <div class="panel min-h-[400px] flex flex-col
-                      items-center justify-center text-center p-8">
+          <section
+            class="panel p-12 text-center"
+          >
 
             <app-icon
-              name="fact_check"
-              [size]="56"
-              class="text-secondary" />
+              name="task_alt"
+              [size]="48"
+              class="text-secondary"
+            />
 
-            <h2 class="font-headline-md text-headline-md mt-4">
-              Verification Workspace
+            <h2 class="font-headline-md mt-4">
+              No Pending Documents
             </h2>
 
-            <p class="mt-2 text-body-sm text-on-surface-variant">
-              Select a document from the verification backlog
-              to inspect and record a decision.
+            <p class="mt-2 text-secondary">
+              All matching documents have been reviewed.
             </p>
-          </div>
+
+          </section>
+
         }
+
       </div>
+
     </section>
+
   }
+
 </div>

@@ -1,10 +1,11 @@
-export type UserRole = 'Engineer' | 'Manager';
+export type UserRole =
+  'Engineer' | 'Manager';
 
 export type Department =
-  | 'Exploration'
-  | 'Production'
-  | 'Drilling'
-  | 'Management';
+  'Exploration' |
+  'Production' |
+  'Drilling' |
+  'Management';
 
 export const DEPARTMENTS: Department[] = [
   'Exploration',

@@ -1,22 +1,27 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
 
-import { AuthService } from '../services/auth.service';
+import {
+  CanActivateFn,
+  Router
+} from '@angular/router';
 
-export const authGuard: CanActivateFn = () => {
+import {
+  AuthService
+} from '../services/auth.service';
+
+export const authGuard: CanActivateFn = async () => {
+
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  return auth.isAuthenticated()
-    ? true
-    : router.createUrlTree(['/login']);
-};
+  await auth.restoreSession();
 
-export const guestGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
+  if (
+    auth.isAuthenticated() &&
+    auth.getValidToken()
+  ) {
+    return true;
+  }
 
-  return auth.isAuthenticated()
-    ? router.createUrlTree(['/documents-dashboard'])
-    : true;
+  return router.createUrlTree(['/login']);
 };

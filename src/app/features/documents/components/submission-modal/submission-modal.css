@@ -4,6 +4,8 @@
 
 .modal {
   animation: modal-enter 180ms ease-out;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 @keyframes modal-enter {

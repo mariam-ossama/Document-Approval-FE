@@ -40,11 +40,11 @@
                 GeoEnergy Systems
               </span>
 
-              <span class="rounded bg-surface-container-high
+              <!-- <span class="rounded bg-surface-container-high
                            px-2 py-0.5 text-label-sm
                            text-secondary uppercase">
                 Enterprise v4.2
-              </span>
+              </span>-->
             </div>
 
             <p class="text-body-xs text-on-surface-variant">
@@ -63,16 +63,16 @@
                          bg-secondary animate-pulse">
             </span>
 
-            <span class="font-mono-tabular text-body-xs
+            <!-- <span class="font-mono-tabular text-body-xs
                          text-on-surface-variant">
               DB: LOCAL_DEMO
-            </span>
+            </span> -->
           </div>
         </div>
       </header>
 
       <!-- Presentation banner -->
-      <section class="mb-space-xl rounded-xl
+      <!-- <section class="mb-space-xl rounded-xl
                       bg-gradient-to-r from-primary-container
                       via-secondary to-primary-container
                       p-0.5 shadow-md">
@@ -108,7 +108,7 @@
             Ready: Ahmed / Sara / Mona
           </span>
         </div>
-      </section>
+      </section> -->
 
       <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
 
@@ -205,18 +205,20 @@
               </div>
 
               <p class="text-body-xs text-on-surface-variant leading-relaxed">
-                The frontend uses pre-seeded technical documents,
-                role-based access and an in-memory repository.
-                The repository can be replaced with a REST API
-                when backend integration is available.
-              </p>
+  The application integrates an Angular frontend
+  with an ASP.NET Core Web API and SQL Server.
+
+  Authentication uses JWT Bearer tokens, while
+  role-based authorization protects document
+  submissions and management reviews.
+</p>
 
               <div class="mt-3 flex items-center gap-2 rounded
                           bg-surface-container-low px-3 py-2
                           font-mono-tabular text-body-xs">
 
                 <app-icon name="info" [size]="16" />
-                Seed ref: documents.data.ts
+                Seed ref: documents.data.tsASP.NET Core API / SQL Server
               </div>
             </article>
           </div>
@@ -240,7 +242,6 @@
 
               <p class="text-body-xs text-on-surface-variant">
                 Enter verified engineering credentials
-                or use Quick Demo selection.
               </p>
             </div>
 
@@ -327,10 +328,19 @@
                   formControlName="rememberMe"
                   class="accent-secondary">
 
-                'Remember me
+                Remember me
               </label>
 
-              {{ error() }}
+              @if (error()) {
+  <div
+    role="alert"
+    class="flex items-start gap-2 rounded-lg
+           bg-error-container p-3 text-error text-body-sm"
+  >
+    <app-icon name="error" [size]="20" />
+    <span>{{ error() }}</span>
+  </div>
+}
 
               <button
   type="submit"
@@ -370,7 +380,7 @@
       <footer class="mt-space-xl flex flex-wrap justify-between
                      gap-3 text-body-xs text-on-surface-variant">
         <span>GeoEnergy Group — Technical Document Workflow</span>
-        <span>ISO 9001 / Gate 4 Verification</span>
+        <span>ISO 9001</span>
       </footer>
     </div>
   </div>

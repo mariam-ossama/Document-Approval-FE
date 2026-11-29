@@ -1,172 +1,191 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ReviewAction, ReviewActions } from '../../components/review-actions/review-actions';
-import { NotificationService } from '../../../../core/services/notification.service';
-import { DocumentStore } from '../../../../core/stores/document.store';
-import { Department } from '../../../../core/models/user.model';
-import { Icon } from '../../../../shared/components/icon/icon';
-import { Timeline } from '../../../../shared/components/timeline/timeline';
-import { DocumentViewer } from '../../components/document-viewer/document-viewer';
-import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { KpiCard } from '../../../../shared/components/kpi-card/kpi-card';
-import {ApprovalQueue} from '../../components/approval-queue/approval-queue';
-import { getApiErrorMessage } from '../../../../core/utils/api-error.utils';
 
-type DepartmentFilter = 'All' | Department;
+import {
+  Component,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+
+import {
+  RouterLink
+} from '@angular/router';
+
+import {
+  Department,
+  DEPARTMENTS
+} from '../../../../core/models/user.model';
+
+import {
+  AuthService
+} from '../../../../core/services/auth.service';
+
+import {
+  DocumentStore
+} from '../../../../core/stores/document.store';
+
+import {
+  NotificationService
+} from '../../../../core/services/notification.service';
+
+import {
+  getApiErrorMessage
+} from '../../../../core/utils/api-error.utils';
+
+import {
+  Icon
+} from '../../../../shared/components/icon/icon';
+
+import {
+  KpiCard
+} from '../../../../shared/components/kpi-card/kpi-card';
+
+import {
+  ApprovalQueue
+} from '../../components/approval-queue/approval-queue';
+
+import {
+  DocumentViewer
+} from '../../components/document-viewer/document-viewer';
+
+import {
+  ReviewActions,
+  ReviewAction
+} from '../../components/review-actions/review-actions';
+import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 
 @Component({
-  imports: [DatePipe, FormsModule, Icon, ReviewActions, Timeline, DocumentViewer, StatusBadge, KpiCard, ApprovalQueue],
   selector: 'app-pending-approvals',
-  styleUrl: './pending-approvals.css',
-  templateUrl: './pending-approvals.html',
+  standalone: true,
+  imports: [
+    FormsModule,
+    RouterLink,
+    Icon,
+    KpiCard,
+    ApprovalQueue,
+    DocumentViewer,
+    ReviewActions
+],
+  templateUrl: './pending-approvals.html'
 })
 export class PendingApprovals {
+
   readonly store = inject(DocumentStore);
+  readonly auth = inject(AuthService);
 
-  private readonly notifications = inject(NotificationService);
-
-  readonly departments: DepartmentFilter[] = [
-    'All',
-    'Exploration',
-    'Production',
-    'Drilling'
-  ];
-
-  readonly pendingDocuments = this.store.pendingDocuments;
-
-  readonly urgentOnly = signal(false);
-
-  readonly search = signal('');
+  private readonly notification =
+    inject(NotificationService);
 
   readonly statistics = this.store.statistics;
 
-readonly department =
-  signal<Department | 'All'>('All');
+  readonly search = signal('');
 
-readonly filteredDocuments = computed(() => {
-  const search = this.search().trim().toLowerCase();
-  const department = this.department();
+  readonly departments = DEPARTMENTS;
 
-  return this.pendingDocuments().filter(document => {
-    const matchesSearch =
-      !search ||
-      document.title.toLowerCase().includes(search) ||
-      document.authorName.toLowerCase().includes(search);
+  readonly department =
+    signal<Department | 'All'>('All');
 
-    const matchesDepartment =
-      department === 'All' ||
-      document.department === department;
+  readonly selectedId =
+    signal<string | null>(null);
 
-    return matchesSearch && matchesDepartment;
-  });
-});
+  readonly busy = signal(false);
 
-  readonly selectedId = signal<string | null>(null);
+  readonly pendingDocuments =
+    this.store.pendingDocuments;
 
-readonly selectedDocument = computed(() => {
-  const documents = this.filteredDocuments();
+  readonly filteredDocuments = computed(() => {
 
-  return documents.find(
-    document => document.id === this.selectedId()
-  ) ?? documents[0] ?? null;
-});
+    const search =
+      this.search().trim().toLowerCase();
 
-  readonly approvedThisMonth = computed(() => {
-    const now = new Date();
+    const department = this.department();
 
-    return this.store.documents().filter(document => {
-      const date = new Date(document.updatedAt);
+    return this.pendingDocuments().filter(document => {
 
-      return document.status === 'Approved' &&
-        date.getMonth() === now.getMonth() &&
-        date.getFullYear() === now.getFullYear();
-    }).length;
-  });
+      const matchesSearch =
+        !search ||
+        document.title.toLowerCase().includes(search) ||
+        document.authorName.toLowerCase().includes(search);
 
-  readonly rejectedCount = computed(() =>
-  this.store.documents().filter(
-    document => document.status === 'Rejected'
-  ).length
-);
-
-  readonly averageTurnaround = computed(() => {
-    const reviewed = this.store.documents().filter(
-      document => document.status !== 'Pending Approval'
-    );
-
-    if (!reviewed.length) {
-      return 0;
-    }
-
-    const totalDays = reviewed.reduce((sum, document) => {
-      const submitted = new Date(document.submittedAt).getTime();
-      const reviewedAt = new Date(document.updatedAt).getTime();
-
-      return sum + Math.max(
-        0,
-        (reviewedAt - submitted) / 86400000
-      );
-    }, 0);
-
-    return Number((totalDays / reviewed.length).toFixed(1));
-  });
-
-  departmentCount(department: DepartmentFilter): number {
-    return this.store.pendingDocuments().filter(
-      document =>
+      const matchesDepartment =
         department === 'All' ||
-        document.department === department
-    ).length;
-  }
+        document.department === department;
+
+      return matchesSearch && matchesDepartment;
+    });
+  });
+
+  readonly selectedDocument = computed(() => {
+
+    const documents = this.filteredDocuments();
+
+    return documents.find(
+      document => document.id === this.selectedId()
+    ) ?? documents[0] ?? null;
+  });
 
   selectDocument(id: string): void {
+
     if (!this.busy()) {
       this.selectedId.set(id);
     }
   }
 
-  setDepartment(department: DepartmentFilter): void {
+  setDepartment(
+    department: Department | 'All'
+  ): void {
+
     this.department.set(department);
     this.selectedId.set(null);
   }
 
-  readonly busy = signal(false);
-
-async review(action: {
-  decision: 'Approved' | 'Rejected';
-  remarks: string;
-}): Promise<void> {
-  const document = this.selectedDocument();
-
-  if (!document || this.busy()) {
-    return;
-  }
-
-  this.busy.set(true);
-
-  try {
-    await this.store.review(
-      document.id,
-      action.decision,
-      action.remarks
-    );
-
-    this.notifications.success(
-      action.decision === 'Approved'
-        ? 'Document approved successfully.'
-        : 'Document rejected successfully.'
-    );
-
-    this.selectedId.set(null);
-  } catch (error) {
-    this.notifications.error(
-      getApiErrorMessage(error)
-    );
-
+  async refresh(): Promise<void> {
     await this.store.load();
-  } finally {
-    this.busy.set(false);
   }
-}
+
+  async review(
+    action: ReviewAction
+  ): Promise<void> {
+
+    const document = this.selectedDocument();
+
+    if (
+      !document ||
+      this.busy() ||
+      !this.auth.isManager()
+    ) {
+      return;
+    }
+
+    this.busy.set(true);
+
+    try {
+
+      await this.store.review(
+        document.id,
+        action.decision,
+        action.remarks
+      );
+
+      this.notification.success(
+        action.decision === 'Approved'
+          ? 'Document approved successfully.'
+          : 'Document rejected successfully.'
+      );
+
+      this.selectedId.set(null);
+
+    } catch (error) {
+
+      this.notification.error(
+        getApiErrorMessage(error)
+      );
+
+      await this.store.load();
+
+    } finally {
+      this.busy.set(false);
+    }
+  }
 }

@@ -17,7 +17,9 @@ import {
 
 import { routes } from './app.routes';
 
-import { AuthService } from './core/services/auth.service';
+import {
+  AuthService
+} from './core/services/auth.service';
 
 import {
   authInterceptor
@@ -33,6 +35,7 @@ import {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+
     provideRouter(
       routes,
       withComponentInputBinding(),

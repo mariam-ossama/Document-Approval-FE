@@ -60,10 +60,10 @@
 
             <span>Upload Technical Document</span>
 
-            <span class="bg-primary-container/30 px-1.5
+            <!-- <span class="bg-primary-container/30 px-1.5
                          py-0.5 rounded text-[10px] uppercase">
               Gate-4
-            </span>
+            </span> -->
           </button>
         </div>
       }
@@ -107,33 +107,6 @@
         (revise)="openDetails($event)" />
     }
   }
-@if (store.loading()) {
-  <div class="panel p-8 text-center">
-    Loading documents...
-  </div>
-} @else if (store.error()) {
-  <div class="panel p-6">
-    <p class="text-error">
-      {{ store.error() }}
-    </p>
-
-    <button
-      type="button"
-      class="btn-secondary mt-4"
-      (click)="refresh()"
-    >
-      Try Again
-    </button>
-  </div>
-} @else {
-  <app-document-table
-    [documents]="filteredDocuments()"
-    [canEdit]="auth.isEngineer()"
-    (viewDocument)="openDetails($event)"
-    (reviseDocument)="openRevision($event)"
-    (downloadDocument)="download($event)"
-  />
-}
   <!-- Document table -->
   <section class="panel p-space-lg flex flex-col gap-space-md">
 
@@ -150,16 +123,28 @@
         </p>
       </div>
 
-      @if (!auth.isManager()) {
-        <button
-          type="button"
-          class="btn-primary"
-          (click)="openSubmission()">
+      @if (auth.isEngineer()) {
 
-          <app-icon name="add" [size]="18" />
-          New Submission
-        </button>
-      }
+  <button
+    type="button"
+    class="btn-primary"
+    (click)="openSubmission()"
+  >
+    <app-icon name="add" [size]="18" />
+    New Submission
+  </button>
+
+} @else if (auth.isManager()) {
+
+  <a
+    routerLink="/pending-approvals"
+    class="btn-primary"
+  >
+    <app-icon name="fact_check" [size]="18" />
+    Review Pending Documents
+  </a>
+
+}
     </div>
 
     <!-- Search and status filters -->
@@ -177,7 +162,7 @@
         <input
           type="search"
           class="form-control pl-10"
-          placeholder="Filter by title, Well ID, or run..."
+          placeholder="Search documents by title..."
           [ngModel]="search()"
           (ngModelChange)="search.set($event)">
       </div>

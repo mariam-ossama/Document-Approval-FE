@@ -1,3 +1,4 @@
+
 import { inject } from '@angular/core';
 
 import {
@@ -5,22 +6,32 @@ import {
   HttpInterceptorFn
 } from '@angular/common/http';
 
-import { catchError, throwError } from 'rxjs';
+import {
+  catchError,
+  throwError
+} from 'rxjs';
 
-import { AuthService } from '../services/auth.service';
-import { environment } from '../../../environmemts/environment';
+import {
+  AuthService
+} from '../services/auth.service';
+
+import {
+  environment
+} from '../../../environmemts/environment';
 
 export const authInterceptor: HttpInterceptorFn = (
   request,
   next
 ) => {
-  const auth = inject(AuthService);
 
-  const apiUrl = environment.apiBaseUrl.replace(/\/$/, '');
+  const apiUrl =
+    environment.apiBaseUrl.replace(/\/$/, '');
 
   const isApiRequest =
     request.url === apiUrl ||
     request.url.startsWith(`${apiUrl}/`);
+
+  // Never attach the JWT to external requests.
 
   if (!isApiRequest) {
     return next(request);
@@ -29,22 +40,30 @@ export const authInterceptor: HttpInterceptorFn = (
   const isLoginRequest =
     request.url === `${apiUrl}/auth/login`;
 
-  const token = auth.accessToken();
+  // Login does not require authentication.
 
-  const authenticatedRequest =
-    token && !isLoginRequest
-      ? request.clone({
-          setHeaders: {
-            Authorization: `Bearer ${token}`
-          }
-        })
-      : request;
+  if (isLoginRequest) {
+    return next(request);
+  }
+
+  const auth = inject(AuthService);
+
+  const token = auth.getValidToken();
+
+  const authenticatedRequest = token
+    ? request.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+    : request;
 
   return next(authenticatedRequest).pipe(
+
     catchError((error: HttpErrorResponse) => {
+
       if (
         error.status === 401 &&
-        !isLoginRequest &&
         token &&
         auth.accessToken() === token
       ) {

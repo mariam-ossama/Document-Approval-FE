@@ -1,35 +1,29 @@
-import { inject } from '@angular/core';
-import { CanActivateFn, Router, Routes } from '@angular/router';
-import { AuthService } from './core/services/auth.service';
+import { Component } from '@angular/core';
+import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { managerGuard } from './core/guards/manager.guard';
+import { guestGuard } from './core/guards/guest.guard';
+import { engineerGuard } from './core/guards/engineer.guard';
+import { homeGuard } from './core/guards/home.guard';
+import { MainLayout } from './core/layouts/main-layout/main-layout';
+import { DocumentsDashboard } from './features/documents/pages/documents-dashboard/documents-dashboard';
+import { SubmitDocument } from './features/documents/pages/submit-document/submit-document';
+import { PendingApprovals } from './features/approvals/pages/pending-approvals/pending-approvals';
+import { AuditHistory } from './features/audit/audit-history/audit-history';
 
-const engineerGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  return auth.currentUser()?.role === 'Engineer'
-    ? true
-    : router.createUrlTree(['/pending-approvals']);
-};
-
-const guestGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  if (!auth.isAuthenticated()) {
-    return true;
-  }
-
-  return router.createUrlTree([
-    auth.isManager()
-      ? '/pending-approvals'
-      : '/documents-dashboard'
-  ]);
-};
-
+@Component({
+  standalone: true,
+  template: ''
+})
+export class HomeRedirect {}
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    component: HomeRedirect,
+    canActivate: [homeGuard]
+  },
     {
     path: 'login',
     canActivate: [guestGuard],
@@ -40,66 +34,38 @@ export const routes: Routes = [
   },
   {
     path: '',
+    component: MainLayout,
     canActivate: [authGuard],
     canActivateChild: [authGuard],
 
-    loadComponent: () =>
-      import('./core/layouts/main-layout/main-layout')
-        .then(module => module.MainLayout),
-
     children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: 'documents-dashboard'
-      },
 
       {
         path: 'documents-dashboard',
-        title: 'GeoEnergy | Documents Dashboard',
-
-        loadComponent: () =>
-          import(
-            './features/documents/pages/documents-dashboard/documents-dashboard'
-          ).then(module => module.DocumentsDashboard)
+        component: DocumentsDashboard
       },
 
       {
         path: 'submit-document',
-        title: 'GeoEnergy | Submit Document',
-        canActivate: [engineerGuard],
-
-        loadComponent: () =>
-          import(
-            './features/documents/pages/submit-document/submit-document'
-          ).then(module => module.SubmitDocument)
+        component: SubmitDocument,
+        canActivate: [engineerGuard]
       },
 
       {
         path: 'pending-approvals',
-        title: 'GeoEnergy | Pending Approvals',
-        canActivate: [managerGuard],
-
-        loadComponent: () =>
-          import(
-            './features/approvals/pages/pending-approvals/pending-approvals'
-          ).then(module => module.PendingApprovals)
+        component: PendingApprovals,
+        canActivate: [managerGuard]
       },
 
       {
         path: 'audit-and-history',
-        title: 'GeoEnergy | Audit & History',
-
-        loadComponent: () =>
-          import(
-            './features/audit/audit-history/audit-history'
-          ).then(module => module.AuditHistory)
+        component: AuditHistory
       }
     ]
   },
 
   {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: ''
   }
 ];
