@@ -3,20 +3,62 @@
   min-height: 100vh;
 }
 
-[dir="rtl"] input {
-  text-align: right;
+.login-card {
+  animation: login-enter 280ms ease-out;
 }
 
-[dir="rtl"] .relative > app-icon.absolute {
-  left: auto;
-  right: 0.75rem;
+.login-input {
+  min-height: 56px;
+  padding-left: 3.25rem;
+  padding-right: 1rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
-[dir="rtl"] input.pl-10 {
-  padding-right: 2.5rem;
+.login-password {
+  padding-right: 3.25rem;
 }
 
-[dir="rtl"] button.absolute {
-  right: auto;
-  left: 0.75rem;
+.login-input:focus {
+  outline: none;
+  border-color: #426086;
+  box-shadow: 0 0 0 3px rgba(66, 96, 134, 0.12);
+}
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card {
+    animation: none;
+  }
+
+  .login-input {
+    transition: none;
+  }
 }

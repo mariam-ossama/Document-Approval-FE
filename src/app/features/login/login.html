@@ -1,387 +1,308 @@
 
-<main
-  class="min-h-screen w-full bg-surface flex flex-col justify-center">
+<main class="relative flex min-h-screen w-full
+             items-center justify-center
+             overflow-hidden bg-surface px-4 py-10 sm:px-6">
 
-  <div class="relative w-full overflow-hidden
-              px-margin py-space-xl
-              sm:px-margin-tablet lg:px-margin-desktop">
+  <!-- Decorative background -->
 
-    <div class="pointer-events-none absolute -top-40
-                -right-24 h-96 w-96 rounded-full
-                bg-secondary-fixed opacity-40 blur-3xl">
-    </div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-40
+           -right-24 h-96 w-96 rounded-full
+           bg-secondary-fixed opacity-40 blur-3xl">
+  </div>
 
-    <div class="pointer-events-none absolute -bottom-32
-                -left-20 h-80 w-80 rounded-full
-                bg-surface-container-high opacity-50 blur-3xl">
-    </div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-32
+           -left-20 h-96 w-96 rounded-full
+           bg-surface-container-high opacity-60 blur-3xl">
+  </div>
 
-    <div class="relative mx-auto w-full max-w-7xl">
+  <!-- Centered login container -->
 
-      <!-- Branding -->
-      <header class="mb-space-lg flex flex-col
-                     justify-between gap-space-md
-                     sm:flex-row sm:items-center">
+  <div class="relative z-10 w-full max-w-[580px]">
 
-        <div class="flex items-center gap-space-sm">
+    <section
+      class="login-card panel overflow-hidden
+             rounded-2xl shadow-xl"
+      aria-labelledby="login-title">
 
-          <div class="flex h-10 w-10 items-center
-                      justify-center rounded-lg
-                      bg-primary-container text-on-primary shadow-sm">
+      <!-- Branding header -->
 
-            <app-icon name="layers" [filled]="true" />
-          </div>
+      <header
+        class="flex flex-col items-center
+               bg-primary-container text-on-primary
+               px-6 py-9 text-center sm:px-10 sm:py-10">
 
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
+        <div
+          class="mb-5 flex h-16 w-16
+                 items-center justify-center
+                 rounded-xl bg-white/10 shadow-sm">
 
-              <span class="font-headline-sm text-headline-sm
-                           tracking-tight text-on-surface">
-                GeoEnergy Systems
-              </span>
+          <app-icon
+            name="layers"
+            [size]="36"
+            [filled]="true"
+          />
 
-              <!-- <span class="rounded bg-surface-container-high
-                           px-2 py-0.5 text-label-sm
-                           text-secondary uppercase">
-                Enterprise v4.2
-              </span>-->
-            </div>
-
-            <p class="text-body-xs text-on-surface-variant">
-              Exploration &amp; Production Technical Verification Gate
-            </p>
-          </div>
         </div>
 
-        <div class="flex items-center gap-space-sm">
+        <h1
+          class="font-headline-lg text-headline-lg
+                 tracking-tight">
 
-          <div class="hidden items-center gap-2 rounded-lg
-                      bg-surface-container-lowest
-                      px-3 py-1.5 shadow-sm sm:flex">
+          GeoEnergy Systems
 
-            <span class="h-2 w-2 rounded-full
-                         bg-secondary animate-pulse">
-            </span>
+        </h1>
 
-            <!-- <span class="font-mono-tabular text-body-xs
-                         text-on-surface-variant">
-              DB: LOCAL_DEMO
-            </span> -->
-          </div>
-        </div>
+        <p class="mt-2 text-body-sm text-primary-fixed-dim">
+          Technical Document Workflow
+        </p>
+
       </header>
 
-      <!-- Presentation banner -->
-      <!-- <section class="mb-space-xl rounded-xl
-                      bg-gradient-to-r from-primary-container
-                      via-secondary to-primary-container
-                      p-0.5 shadow-md">
+      <!-- Form body -->
 
-        <div class="flex flex-col gap-3 rounded-lg
-                    bg-primary-container px-space-md
-                    py-space-sm text-on-primary
-                    sm:flex-row sm:items-center sm:justify-between">
+      <div class="p-6 sm:p-10 lg:p-12">
 
-          <div class="flex items-center gap-space-sm">
+        <div class="mb-8">
 
-            <div class="flex h-8 w-8 shrink-0 items-center
-                        justify-center rounded-lg bg-secondary">
+          <span
+            class="text-label-sm uppercase
+                   tracking-widest text-secondary">
 
-              <app-icon name="bolt" />
-            </div>
+            Portal Access
 
-            <div>
-              <p class="text-label-md tracking-wide
-                        text-primary-fixed uppercase">
-                30-Min Presentation Mode Active
-              </p>
-
-              <p class="text-body-xs text-primary-fixed-dim">
-                Use preconfigured challenge roles below for instant,
-                zero-friction verification workflow walkthrough.
-              </p>
-            </div>
-          </div>
-
-          <span class="rounded-full bg-white/10 px-2.5
-                       py-1 text-body-xs text-surface-bright">
-            Ready: Ahmed / Sara / Mona
           </span>
+
+          <h2
+            id="login-title"
+            class="mt-2 font-headline-lg
+                   text-headline-lg text-on-surface">
+
+            Welcome back
+
+          </h2>
+
+          <p
+            class="mt-2 text-body-md
+                   text-on-surface-variant">
+
+            Sign in to access your workspace.
+
+          </p>
+
         </div>
-      </section> -->
 
-      <div class="grid grid-cols-1 gap-space-lg lg:grid-cols-12">
+        <form
+          class="flex flex-col gap-6"
+          [formGroup]="form"
+          (ngSubmit)="submit()">
 
-        <!-- Left section -->
-        <section class="flex flex-col gap-space-lg
-                        lg:col-span-7 xl:col-span-8">
+          <!-- Username -->
 
           <div>
-            <div class="flex items-center justify-between">
 
-              <div>
-                <h1 class="font-headline-lg text-headline-lg
-                           tracking-tight">
-                      Quick Demo Sign-In
-                </h1>
+            <label for="username" class="form-label">
+              Username
+            </label>
 
-                <p class="text-body-md text-on-surface-variant">
-                  Direct challenge evaluation profiles with
-                  pre-seeded engineering dossiers.
-                </p>
-              </div>
+            <div class="relative">
 
-              <span class="hidden rounded-full
-                           bg-surface-container-high px-3 py-1
-                           text-label-sm text-secondary sm:inline-block">
-                1-Click Profile Selection
-              </span>
+              <app-icon
+                name="person"
+                [size]="22"
+                class="pointer-events-none absolute
+                       left-4 top-1/2 -translate-y-1/2
+                       text-secondary"
+              />
+
+              <input
+                id="username"
+                type="text"
+                formControlName="username"
+                autocomplete="username"
+                maxlength="100"
+                class="form-control login-input
+                       w-full text-body-md"
+                placeholder="Enter your username"
+              />
+
             </div>
 
-            <!-- Demo profiles -->
-            <div class="mt-space-md grid grid-cols-1
-                        gap-space-md md:grid-cols-3">
-            </div>
-          </div>
+            @if (
+              form.controls.username.touched &&
+              form.controls.username.invalid
+            ) {
 
-          <!-- Pipeline metrics -->
-          <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
-
-            <article class="panel p-space-md">
-
-              <div class="flex items-center gap-space-sm mb-3">
-                <app-icon name="schema" class="text-secondary" />
-
-                <h4 class="font-headline-sm text-headline-sm">
-                  Technical Pipeline Metrics
-                </h4>
-              </div>
-
-              <div class="space-y-3">
-
-                <div>
-                  <div class="flex justify-between text-body-xs mb-1">
-                    <span>Geotechnical Validation Pass Rate</span>
-                    <strong>94.8%</strong>
-                  </div>
-
-                  <div class="h-2 rounded-full bg-surface-container">
-                    <div class="h-2 rounded-full bg-secondary"
-                         style="width: 94.8%">
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-body-xs mb-1">
-                    <span>Avg. Sign-off Latency</span>
-                    <strong>3.2 hrs</strong>
-                  </div>
-
-                  <div class="h-2 rounded-full bg-surface-container">
-                    <div class="h-2 rounded-full bg-on-secondary-container"
-                         style="width: 65%">
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-4 flex justify-between
-                          border-t border-surface-container-high
-                          pt-3 text-body-xs">
-                <span>Active Wells in Review:</span>
-                <strong>14 Locations</strong>
-              </div>
-            </article>
-
-            <article class="panel p-space-md">
-
-              <div class="flex items-center gap-space-sm mb-2">
-                <app-icon name="terminal" class="text-secondary" />
-
-                <h4 class="font-headline-sm text-headline-sm">
-                  Challenge Architecture Note
-                </h4>
-              </div>
-
-              <p class="text-body-xs text-on-surface-variant leading-relaxed">
-  The application integrates an Angular frontend
-  with an ASP.NET Core Web API and SQL Server.
-
-  Authentication uses JWT Bearer tokens, while
-  role-based authorization protects document
-  submissions and management reviews.
-</p>
-
-              <div class="mt-3 flex items-center gap-2 rounded
-                          bg-surface-container-low px-3 py-2
-                          font-mono-tabular text-body-xs">
-
-                <app-icon name="info" [size]="16" />
-                Seed ref: documents.data.tsASP.NET Core API / SQL Server
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- Right section: Login form -->
-        <section class="lg:col-span-5 xl:col-span-4">
-
-          <div class="sticky top-6 panel p-space-lg">
-
-            <div class="mb-space-md">
-
-              <span class="text-label-sm tracking-wider
-                           text-secondary uppercase">
-                Portal Access
-              </span>
-
-              <h2 class="font-headline-md text-headline-md">
-                Sign In Credentials
-              </h2>
-
-              <p class="text-body-xs text-on-surface-variant">
-                Enter verified engineering credentials
+              <p class="mt-2 text-body-xs text-error">
+                Please enter a valid username.
               </p>
-            </div>
 
-            <form
-              class="space-y-4"
-              [formGroup]="form"
-              (ngSubmit)="submit()">
+            }
 
-              <div>
-                <label for="username" class="form-label">
-                  Username
-                </label>
+          </div>
 
-                <div class="relative">
+          <!-- Password -->
 
-                  <app-icon
-                    name="person"
-                    class="absolute left-3 top-3 text-secondary" />
+          <div>
 
-                  <input
-                    id="username"
-                    type="text"
-                    formControlName="username"
-                    autocomplete="username"
-                    class="form-control pl-10"
-                    placeholder="Enter username">
-                </div>
+            <label for="password" class="form-label">
+              Password
+            </label>
 
-                @if (
-                  form.controls.username.touched &&
-                  form.controls.username.invalid
-                ) {
-                  <p class="mt-1 text-body-xs text-error">
-                    Username is required.
-                  </p>
-                }
-              </div>
+            <div class="relative">
 
-              <div>
-                <label for="password" class="form-label">
-                  Password
-                </label>
+              <app-icon
+                name="lock"
+                [size]="22"
+                class="pointer-events-none absolute
+                       left-4 top-1/2 -translate-y-1/2
+                       text-secondary"
+              />
 
-                <div class="relative">
-
-                  <app-icon
-                    name="lock"
-                    class="absolute left-3 top-3 text-secondary" />
-
-                  <input
-                    id="password"
-                    [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="password"
-                    autocomplete="current-password"
-                    class="form-control pl-10 pr-10"
-                    placeholder="Enter password">
-
-                  <button
-                    type="button"
-                    class="absolute right-3 top-3 text-secondary"
-                    aria-label="Toggle password visibility"
-                    (click)="togglePassword()">
-
-                    <app-icon
-                      [name]="showPassword() ? 'visibility_off' : 'visibility'"
-                      [size]="18" />
-                  </button>
-                </div>
-
-                @if (
-                  form.controls.password.touched &&
-                  form.controls.password.invalid
-                ) {
-                  <p class="mt-1 text-body-xs text-error">
-                    Password is required.
-                  </p>
-                }
-              </div>
-
-              <label class="flex items-center gap-2 text-body-sm">
-
-                <input
-                  type="checkbox"
-                  formControlName="rememberMe"
-                  class="accent-secondary">
-
-                Remember me
-              </label>
-
-              @if (error()) {
-  <div
-    role="alert"
-    class="flex items-start gap-2 rounded-lg
-           bg-error-container p-3 text-error text-body-sm"
-  >
-    <app-icon name="error" [size]="20" />
-    <span>{{ error() }}</span>
-  </div>
-}
+              <input
+                id="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                maxlength="128"
+                class="form-control login-input
+                       login-password w-full text-body-md"
+                placeholder="Enter your password"
+              />
 
               <button
-  type="submit"
-  class="btn-primary w-full"
-  [disabled]="busy() || form.invalid"
->
-  @if (busy()) {
-    <span
-      class="inline-block h-4 w-4 animate-spin
-             rounded-full border-2 border-current
-             border-r-transparent"
-    ></span>
+                type="button"
+                class="absolute right-4 top-1/2
+                       -translate-y-1/2 text-secondary
+                       transition-colors hover:text-on-surface"
+                [attr.aria-label]="
+                  showPassword()
+                    ? 'Hide password'
+                    : 'Show password'
+                "
+                (click)="togglePassword()">
 
-    Signing in...
-  } @else {
-    Sign In
-  }
-</button>
-            </form>
+                <app-icon
+                  [name]="
+                    showPassword()
+                      ? 'visibility_off'
+                      : 'visibility'
+                  "
+                  [size]="22"
+                />
 
-            <div class="mt-5 rounded-lg bg-surface-container-low p-3">
+              </button>
 
-              <div class="flex items-center gap-2 text-label-sm text-secondary">
-                <app-icon name="verified_user" [size]="16" />
-                Secure Technical Verification
-              </div>
-
-              <p class="mt-1 text-body-xs text-on-surface-variant">
-                Demonstration environment. Do not enter
-                real enterprise credentials.
-              </p>
             </div>
+
+            @if (
+              form.controls.password.touched &&
+              form.controls.password.invalid
+            ) {
+
+              <p class="mt-2 text-body-xs text-error">
+                Please enter a valid password.
+              </p>
+
+            }
+
           </div>
-        </section>
+
+          <!-- Remember me -->
+
+          <label
+            class="flex cursor-pointer items-center
+                   gap-3 text-body-sm text-on-surface">
+
+            <input
+              type="checkbox"
+              formControlName="rememberMe"
+              class="h-4 w-4 rounded accent-secondary"
+            />
+
+            Remember me
+
+          </label>
+
+          <!-- API error -->
+
+          @if (error()) {
+
+            <div
+              role="alert"
+              class="flex items-start gap-3 rounded-lg
+                     bg-error-container p-4
+                     text-error text-body-sm">
+
+              <app-icon name="error" [size]="22" />
+
+              <span>{{ error() }}</span>
+
+            </div>
+
+          }
+
+          <!-- Submit -->
+
+          <button
+            type="submit"
+            class="btn-primary login-submit w-full"
+            [disabled]="busy() || form.invalid">
+
+            @if (busy()) {
+
+              <span
+                class="inline-block h-5 w-5 animate-spin
+                       rounded-full border-2 border-current
+                       border-r-transparent">
+              </span>
+
+              <span>Signing in...</span>
+
+            } @else {
+
+              <app-icon name="login" [size]="22" />
+
+              <span>Sign In</span>
+
+            }
+
+          </button>
+
+        </form>
+
+        <!-- Security footer -->
+
+        <div
+          class="mt-8 flex items-center justify-center
+                 gap-2 border-t border-outline-variant
+                 pt-6 text-secondary">
+
+          <app-icon name="verified_user" [size]="18" />
+
+          <span class="text-body-xs">
+            Secure Technical Document Portal
+          </span>
+
+        </div>
+
       </div>
 
-      <footer class="mt-space-xl flex flex-wrap justify-between
-                     gap-3 text-body-xs text-on-surface-variant">
-        <span>GeoEnergy Group — Technical Document Workflow</span>
-        <span>ISO 9001</span>
-      </footer>
-    </div>
+    </section>
+
+    <!-- Copyright / branding -->
+
+    <footer
+      class="mt-6 text-center
+             text-body-xs text-on-surface-variant">
+
+      GeoEnergy Group — Technical Document Workflow
+
+    </footer>
+
   </div>
+
 </main>
