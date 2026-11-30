@@ -24,8 +24,9 @@ export const routes: Routes = [
     component: HomeRedirect,
     canActivate: [homeGuard]
   },
-    {
+  {
     path: 'login',
+
     canActivate: [guestGuard],
 
     loadComponent: () =>
@@ -34,36 +35,54 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: MainLayout,
+
     canActivate: [authGuard],
     canActivateChild: [authGuard],
 
-    children: [
+    loadComponent: () =>
+      import('./core/layouts/main-layout/main-layout')
+        .then(module => module.MainLayout),
 
+    children: [
       {
         path: 'documents-dashboard',
-        component: DocumentsDashboard
-      },
 
+        loadComponent: () =>
+          import(
+            './features/documents/pages/documents-dashboard/documents-dashboard'
+          ).then(module => module.DocumentsDashboard)
+      },
       {
         path: 'submit-document',
-        component: SubmitDocument,
-        canActivate: [engineerGuard]
-      },
 
+        canActivate: [engineerGuard],
+
+        loadComponent: () =>
+          import(
+            './features/documents/pages/submit-document/submit-document'
+          ).then(module => module.SubmitDocument)
+      },
       {
         path: 'pending-approvals',
-        component: PendingApprovals,
-        canActivate: [managerGuard]
-      },
 
+        canActivate: [managerGuard],
+
+        loadComponent: () =>
+          import(
+            './features/approvals/pages/pending-approvals/pending-approvals'
+          ).then(module => module.PendingApprovals)
+      },
       {
         path: 'audit-and-history',
-        component: AuditHistory
+
+        loadComponent: () =>
+          import(
+            './features/audit/audit-history/audit-history'
+          ).then(module => module.AuditHistory)
       }
+
     ]
   },
-
   {
     path: '**',
     redirectTo: ''

@@ -85,45 +85,54 @@ export class AuthService {
       : '/documents-dashboard'
   );
 
-  async login(request: LoginRequest): Promise<void> {
+  
+async login(request: LoginRequest): Promise<void> {
 
-    const response = await firstValueFrom(
-      this.http.post<LoginResponse>(
-        `${this.apiUrl}/login`,
-        request
-      )
+  const response = await firstValueFrom(
+    this.http.post<LoginResponse>(
+      `${this.apiUrl}/login`,
+      request
+    )
+  );
+
+  const token = response.accessToken;
+
+  if (!token || isTokenExpired(token)) {
+    throw new Error(
+      'The server returned an invalid or expired token.'
     );
+  }
 
-    const token = response.accessToken;
+  const expiration = getTokenExpiration(token);
 
-    if (!token || isTokenExpired(token)) {
-      throw new Error(
-        'The server returned an invalid or expired token.'
-      );
-    }
+  if (!expiration) {
+    throw new Error(
+      'Unable to determine token expiration.'
+    );
+  }
 
-    const expiration = getTokenExpiration(token);
+  // Remove any previously persisted token.
+  this.cookies.delete(this.tokenKey);
 
-    if (!expiration) {
-      throw new Error(
-        'Unable to determine token expiration.'
-      );
-    }
-
+  // Persist the token only when Remember Me is checked.
+  if (request.rememberMe) {
     this.cookies.set(
       this.tokenKey,
       token,
-      request.rememberMe
-        ? expiration
-        : undefined
+      expiration
     );
-
-    this.tokenState.set(token);
-    this.userState.set(response.user);
-
-    this.scheduleExpiration(token);
-    this.initialized.set(true);
   }
+
+  // Always maintain the authenticated session in memory.
+  this.tokenState.set(token);
+  this.userState.set(response.user);
+
+  // Automatically terminate the session when the JWT expires.
+  this.scheduleExpiration(token);
+
+  this.initialized.set(true);
+}
+
 
   restoreSession(): Promise<void> {
 
