@@ -1,7 +1,7 @@
 
-<main class="relative flex min-h-screen w-full
+<main class="login-page relative flex h-screen w-full
              items-center justify-center
-             overflow-hidden bg-surface px-4 py-10 sm:px-6">
+             overflow-hidden bg-surface px-4 py-3 sm:px-6">
 
   <!-- Decorative background -->
 
@@ -31,14 +31,12 @@
       <!-- Branding header -->
 
       <header
-        class="flex flex-col items-center
-               bg-primary-container text-on-primary
-               px-6 py-9 text-center sm:px-10 sm:py-10">
+        class="login-header flex flex-col items-center
+         bg-primary-container text-on-primary
+         px-6 text-center">
 
-        <div
-          class="mb-5 flex h-16 w-16
-                 items-center justify-center
-                 rounded-xl bg-white/10 shadow-sm">
+        <div class="login-logo flex items-center justify-center
+            rounded-xl bg-white/10 shadow-sm">
 
           <app-icon
             name="layers"
@@ -64,9 +62,9 @@
 
       <!-- Form body -->
 
-      <div class="p-6 sm:p-10 lg:p-12">
+      <div class="login-body">
 
-        <div class="mb-8">
+        <div class="login-intro">
 
           <span
             class="text-label-sm uppercase
@@ -96,9 +94,9 @@
         </div>
 
         <form
-          class="flex flex-col gap-6"
-          [formGroup]="form"
-          (ngSubmit)="submit()">
+  class="login-form flex flex-col"
+  [formGroup]="form"
+  (ngSubmit)="submit()">
 
           <!-- Username -->
 
@@ -277,9 +275,9 @@
         <!-- Security footer -->
 
         <div
-          class="mt-8 flex items-center justify-center
-                 gap-2 border-t border-outline-variant
-                 pt-6 text-secondary">
+          class="login-security flex items-center justify-center
+         gap-2 border-t border-outline-variant
+         text-secondary">
 
           <app-icon name="verified_user" [size]="18" />
 
@@ -296,8 +294,8 @@
     <!-- Copyright / branding -->
 
     <footer
-      class="mt-6 text-center
-             text-body-xs text-on-surface-variant">
+      class="login-footer text-center
+         text-body-xs text-on-surface-variant">
 
       GeoEnergy Group — Technical Document Workflow
 
